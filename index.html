@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Neuronová mapa</title>
+<style>
+:root {
+  font-family: system-ui, sans-serif;
+  color: #eef4fa; background: #101623;
+  --muted: #aeb9ca; --line: #36435b; --panel: #1a2336;
+  --mint: #a7f3d0; --violet: #dbbaff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 68% 12%, #202c4c, transparent 56%); }
+main { width: min(940px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0; }
+header { margin-bottom: 30px; }
+h1 { margin: 0 0 8px; font-size: clamp(2.4rem, 7vw, 4.5rem); letter-spacing: -.055em; line-height: 1.05; }
+h2 { margin: 0 0 16px; font-size: clamp(1.35rem, 3vw, 1.95rem); line-height: 1.26; }
+p { line-height: 1.55; margin: 0 0 16px; }
+.muted, header p { color: var(--muted); }
+.map { position: relative; overflow: hidden; min-height: 246px; border: 1px solid var(--line); border-radius: 24px; background: #131d30; margin-bottom: 18px; }
+canvas { position: absolute; width: 100%; height: 100%; inset: 0; }
+ol { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 0; padding: 56px 10px 24px; }
+li { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-weight: 720; font-size: clamp(.85rem, 2.7vw, 1rem); }
+.neuron { display: grid; width: clamp(54px, 13vw, 72px); aspect-ratio: 1; place-items: center; border-radius: 50%; border: 1px solid currentColor; background: #182b36; color: var(--mint); box-shadow: 0 0 26px #a7f3d027; font-size: 1.2rem; }
+li:nth-child(2) .neuron { color: var(--violet); background: #2a2241; box-shadow: 0 0 26px #dbbaff27; }
+li:nth-child(3) .neuron { color: #ffe5a0; background: #302b32; box-shadow: 0 0 26px #ffe5a025; }
+.tokens { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 28px; }
+.token { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--mint); color: #10251c; font-size: .82rem; font-weight: 850; }
+.token[data-player="2"] { background: var(--violet); color: #281641; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: clamp(18px, 5vw, 34px); }
+.field-grid, .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+label { display: block; font-weight: 650; }
+input, button { font: inherit; border-radius: 12px; }
+input { display: block; width: 100%; color: inherit; background: #101827; border: 1px solid #53627a; padding: 12px; margin-top: 6px; }
+button { cursor: pointer; border: 1px solid #53627a; color: inherit; background: #25314a; padding: 13px 15px; font-weight: 670; }
+button:hover:not(:disabled) { background: #354461; }
+button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-visible { outline: 3px solid #ffdc8a; outline-offset: 3px; }
+.primary { display: inline-block; margin-top: 16px; color: #10251c; background: var(--mint); border-color: var(--mint); }
+.primary:hover:not(:disabled) { background: #c8ffe8; }
+.answer { text-align: left; }
+.answer b { color: #d7cdfb; margin-right: .4em; }
+.answer[data-result="correct"] { background: #194032; border-color: #8be6b8; }
+.answer[data-result="incorrect"] { background: #4a2636; border-color: #f9a7bb; }
+.answers button:disabled { cursor: default; opacity: 1; }
+.status { color: var(--mint); font-weight: 650; overflow-wrap: anywhere; }
+.feedback { margin: 16px 0 0; padding: 12px 14px; background: #101827; border-radius: 12px; }
+.positions { display: flex; flex-wrap: wrap; gap: 9px 18px; padding: 0 20px 14px; position: relative; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+.positions span { display: inline-flex; gap: 6px; align-items: center; min-width: 0; }
+.positions .token { flex: 0 0 28px; }
+details { margin-top: 17px; color: var(--muted); }
+details p { margin: 8px 0 0; }
+summary { cursor: pointer; }
+[hidden] { display: none !important; }
+@media (max-width: 540px) {
+  main { padding: 30px 0; }
+  .field-grid, .answers { grid-template-columns: 1fr; }
+  .map { min-height: 222px; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Neuronová mapa</h1>
+  <p>Vědomostní hra pro dva hráče u jednoho počítače.</p>
+</header>
+
+<section class="map" aria-label="Herní mapa">
+  <canvas aria-hidden="true"></canvas>
+  <ol>
+    <li><span class="neuron" aria-hidden="true">01</span>Dějepis<div class="tokens" aria-hidden="true"></div></li>
+    <li><span class="neuron" aria-hidden="true">02</span>Biologie<div class="tokens" aria-hidden="true"></div></li>
+    <li><span class="neuron" aria-hidden="true">◆</span>Cíl<div class="tokens" aria-hidden="true"></div></li>
+  </ol>
+  <div class="positions" id="positions" hidden></div>
+</section>
+
+<section class="card" id="setup">
+  <h2 tabindex="-1">Připravit partii</h2>
+  <form id="names">
+    <div class="field-grid">
+      <label>Hráč 1<input name="first" placeholder="Hráč 1" maxlength="24" autocomplete="off"></label>
+      <label>Hráč 2<input name="second" placeholder="Hráč 2" maxlength="24" autocomplete="off"></label>
+    </div>
+    <button class="primary" type="submit">Začít hru</button>
+  </form>
+  <details><summary>Pravidla hry</summary>
+    <p>Střídáte se po jedné otázce. Správná odpověď tě posune do další oblasti, po chybě zůstáváš na místě. Kdo jako první dojde do cíle, vyhrává. Jestli po třech kolech nikdo nedojde do cíle, rozhodne postup po mapě. Při shodě je remíza.</p>
+  </details>
+</section>
+
+<section class="card" id="turn" hidden>
+  <p class="status" id="status"></p>
+  <h2 id="prompt" tabindex="-1"></h2>
+  <div class="answers" id="answers"></div>
+  <p class="feedback" id="feedback" tabindex="-1" hidden></p>
+  <button class="primary" id="next" type="button" hidden>Další tah</button>
+</section>
+
+<section class="card" id="finish" hidden>
+  <h2 id="result" tabindex="-1"></h2>
+  <p id="result-detail" class="muted"></p>
+  <button class="primary" id="restart" type="button">Nová partie</button>
+</section>
+</main>
+<script>
+'use strict';
+
+const areas = ['Dějepis', 'Biologie', 'Cíl'];
+const maxRounds = 3;
+const questions = [
+  [
+    ['Která událost roku 1618 bezprostředně zahájila české stavovské povstání?',
+     ['Bitva na Bílé hoře', 'Pražská defenestrace', 'Vestfálský mír', 'Poprava na Staroměstském náměstí'], 1,
+     'Po svržení královských místodržících z oken Pražského hradu začalo české stavovské povstání.'],
+    ['Ve kterém roce vzniklo samostatné Československo?', ['1914', '1918', '1938', '1945'], 1,
+     'Samostatné Československo bylo vyhlášeno 28. října 1918.'],
+    ['Která města stála v čele soupeřících spolků během peloponéské války?',
+     ['Athény a Sparta', 'Řím a Kartágo', 'Korint a Trója', 'Alexandrie a Pergamon'], 0,
+     'Athény vedly délský spolek a Sparta stála v čele peloponéského spolku.'],
+    ['Která událost se tradičně považuje za počátek Velké francouzské revoluce?',
+     ['Korunovace Napoleona', 'Bitva u Waterloo', 'Dobytí Bastily', 'Svolání Vídeňského kongresu'], 2,
+     'Dobytí Bastily 14. července 1789 se stalo symbolem začátku revoluce.'],
+    ['Který panovník založil roku 1348 univerzitu v Praze?',
+     ['Václav II.', 'Rudolf II.', 'Přemysl Otakar II.', 'Karel IV.'], 3,
+     'Karel IV. vydal zakládací listinu pražské univerzity v dubnu 1348.'],
+    ['Co ukončilo reformní proces známý jako pražské jaro?',
+     ['Vstup Československa do OSN', 'Invaze vojsk Varšavské smlouvy', 'Rozdělení Československa', 'Pád Berlínské zdi'], 1,
+     'V srpnu 1968 vstoupila do Československa vojska Varšavské smlouvy vedená Sovětským svazem.']
+  ],
+  [
+    ['Kde v rostlinné buňce probíhá fotosyntéza?',
+     ['V jádře', 'V ribozomech', 'V chloroplastech', 'Ve vakuole'], 2,
+     'Chloroplasty obsahují chlorofyl, který zachycuje světelnou energii.'],
+    ['Která báze tvoří v DNA pár s adeninem?', ['Cytosin', 'Guanin', 'Uracil', 'Thymin'], 3,
+     'V DNA se adenin páruje s thyminem a guanin s cytosinem.'],
+    ['Která složka krve přenáší většinu kyslíku?',
+     ['Červené krvinky', 'Krevní destičky', 'Bílé krvinky', 'Krevní plazma'], 0,
+     'Kyslík se váže na hemoglobin v červených krvinkách.'],
+    ['Kolik chromozomů běžně obsahuje jedna lidská spermie?',
+     ['22', '23', '46', '92'], 1,
+     'Pohlavní buňky mají jednu sadu chromozomů. U člověka jich je v této sadě 23.'],
+    ['Která část neuronu obvykle vede signál směrem od těla buňky?',
+     ['Dendrit', 'Jádro', 'Axon', 'Myelin'], 2,
+     'Axon vede akční potenciály k zakončením neuronu, odkud se signál může předat další buňce.'],
+    ['Která molekula zajišťuje bezprostřední přenos využitelné energie pro řadu dějů v buňce?',
+     ['DNA', 'Cholesterol', 'Kolagen', 'ATP'], 3,
+     'Štěpení ATP může pohánět děje jako svalový stah nebo aktivní přenos přes membránu.']
+  ]
+];
+
+const byId = id => document.getElementById(id);
+const setup = byId('setup');
+const turn = byId('turn');
+const finish = byId('finish');
+const answerList = byId('answers');
+const feedback = byId('feedback');
+const next = byId('next');
+const positions = byId('positions');
+const tokenSlots = Array.from(document.querySelectorAll('.tokens'));
+let game = null;
+
+function shuffle(items) {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
+  }
+  return shuffled;
+}
+
+function marker(index) {
+  const token = document.createElement('span');
+  token.className = 'token';
+  token.dataset.player = String(index + 1);
+  token.textContent = String(index + 1);
+  token.setAttribute('aria-hidden', 'true');
+  return token;
+}
+
+function showPositions() {
+  tokenSlots.forEach(slot => slot.replaceChildren());
+  positions.replaceChildren();
+  positions.hidden = game === null;
+  if (!game) return;
+
+  game.players.forEach((player, index) => {
+    tokenSlots[player.position].append(marker(index));
+    const label = document.createElement('span');
+    label.append(marker(index), document.createTextNode(
+      `Hráč ${index + 1} · ${player.name} · ${areas[player.position]}`
+    ));
+    positions.append(label);
+  });
+}
+
+function showTurn() {
+  const player = game.players[game.active];
+  const [prompt, options, correct, explanation] = game.decks[player.position].pop();
+  turn.hidden = false;
+  feedback.hidden = true;
+  next.hidden = true;
+  byId('status').textContent = `Kolo ${game.round}/${maxRounds} · Hráč ${game.active + 1}: ${player.name} · ${areas[player.position]}`;
+  byId('prompt').textContent = prompt;
+  answerList.replaceChildren();
+  const buttons = options.map((option, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'answer';
+    const letter = document.createElement('b');
+    letter.textContent = 'ABCD'[index];
+    button.append(letter, document.createTextNode(option));
+    button.onclick = () => {
+      buttons.forEach(item => { item.disabled = true; });
+      buttons[correct].dataset.result = 'correct';
+      const passed = index === correct;
+      if (passed) {
+        player.position++;
+        showPositions();
+      } else {
+        button.dataset.result = 'incorrect';
+      }
+      const message = passed
+        ? `Správně! Postupuješ na uzel ${areas[player.position]}.`
+        : `Správná odpověď: ${options[correct]}. Zůstáváš ve stejné oblasti.`;
+      feedback.textContent = `${message} ${explanation}`;
+      feedback.hidden = false;
+      const lastTurn = game.round === maxRounds && game.active === game.players.length - 1;
+      next.textContent = player.position === areas.length - 1 || lastTurn ? 'Zobrazit výsledek' : 'Další tah';
+      next.hidden = false;
+      feedback.focus();
+    };
+    return button;
+  });
+  answerList.append(...buttons);
+  byId('prompt').focus();
+}
+
+function showResult(winner) {
+  turn.hidden = true;
+  finish.hidden = false;
+  byId('result').textContent = winner ? `Vyhrává ${winner.name} (hráč ${game.players.indexOf(winner) + 1})` : 'Remíza';
+  byId('result-detail').textContent = winner?.position === areas.length - 1
+    ? 'Jako první ses dostal/a až do cíle.'
+    : winner ? 'Po třech kolech rozhodla pozice na mapě.' : 'Po třech kolech jste oba ve stejné oblasti.';
+  byId('result').focus();
+}
+
+byId('names').addEventListener('submit', event => {
+  event.preventDefault();
+  const names = new FormData(event.currentTarget);
+  game = {
+    players: ['first', 'second'].map((key, index) => ({
+      name: names.get(key).trim() || `Hráč ${index + 1}`,
+      position: 0
+    })),
+    decks: questions.map(shuffle),
+    active: 0,
+    round: 1
+  };
+  setup.hidden = true;
+  showPositions();
+  showTurn();
+});
+
+next.addEventListener('click', () => {
+  const player = game.players[game.active];
+  if (player.position === areas.length - 1) {
+    showResult(player);
+    return;
+  }
+  game.active = (game.active + 1) % game.players.length;
+  if (game.active === 0) game.round++;
+  if (game.round > maxRounds) {
+    const [first, second] = game.players;
+    const winner = first.position === second.position ? null : first.position > second.position ? first : second;
+    showResult(winner);
+    return;
+  }
+  showTurn();
+});
+
+byId('restart').addEventListener('click', () => {
+  game = null;
+  finish.hidden = true;
+  setup.hidden = false;
+  showPositions();
+  setup.querySelector('h2').focus();
+});
+
+const map = document.querySelector('.map');
+const canvas = map.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+
+function drawNetwork() {
+  const bounds = map.getBoundingClientRect();
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(bounds.width * scale);
+  canvas.height = Math.round(bounds.height * scale);
+  ctx.scale(scale, scale);
+
+  const nodes = [...map.querySelectorAll('.neuron')].map(element => {
+    const rect = element.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2 - bounds.left, y: rect.top + rect.height / 2 - bounds.top };
+  });
+
+  function connection(start, end, color, width) {
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.bezierCurveTo(
+      start.x + (end.x - start.x) * .34, start.y,
+      start.x + (end.x - start.x) * .75, end.y,
+      end.x, end.y
+    );
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+
+  nodes.forEach((node, index) => {
+    if (index > 0) connection(nodes[index - 1], node, '#6d7f9e', 2);
+    for (const [offset, height] of [[-.9, 23], [.4, 36], [1, 150], [-.72, 163]]) {
+      const tip = { x: node.x + offset * Math.min(115, bounds.width / 7), y: height };
+      connection(node, tip, '#455576', 1);
+      ctx.beginPath();
+      ctx.arc(tip.x, tip.y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#7388ae';
+      ctx.fill();
+    }
+  });
+}
+
+new ResizeObserver(drawNetwork).observe(map);
+</script>
+</body>
+</html>
