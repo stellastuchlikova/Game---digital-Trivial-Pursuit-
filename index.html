@@ -204,6 +204,21 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
 .player-name { grid-column: 2; grid-row: 1; overflow-wrap: anywhere; }
 .player-area { grid-column: 2; grid-row: 2; color: var(--muted); font-size: .78rem; }
 .points { grid-column: 3; grid-row: 1 / span 2; color: #f0d7ac; font-weight: 730; white-space: nowrap; }
+.score-progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 6px;
+  margin-top: 5px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  appearance: none;
+  background: #394536;
+  color: #dec295;
+}
+.score-progress::-webkit-progress-bar { background: #394536; }
+.score-progress::-webkit-progress-value { background: #dec295; }
+.score-progress::-moz-progress-bar { background: #dec295; }
 details { margin-top: 15px; color: var(--muted); }
 details p { margin: 7px 0 0; }
 summary { cursor: pointer; }
@@ -228,7 +243,7 @@ summary { cursor: pointer; }
 <main>
 <header>
   <h1>Neuronová mapa</h1>
-  <p>Vědomostní základ ze střední · hra pro dva u jednoho počítače.</p>
+  <p>Vědomostní hra pro dva. Vyhrává ten, kdo jako první získá 30 bodů.</p>
 </header>
 
 <section class="positions" id="positions" aria-label="Skóre a postup hráčů" aria-live="polite" hidden></section>
@@ -240,7 +255,7 @@ summary { cursor: pointer; }
   </div>
   <div class="brain">
     <canvas aria-hidden="true"></canvas>
-    <ol id="route" aria-label="Pořadí oblastí"></ol>
+    <ol id="route" aria-label="Pořadí oblastí v okruhu"></ol>
   </div>
   <p class="status map-turn" id="status" aria-live="polite" hidden></p>
 </section>
@@ -255,7 +270,7 @@ summary { cursor: pointer; }
     <button class="primary" type="submit">Začít hru</button>
   </form>
   <details><summary>Pravidla hry</summary>
-    <p>Ve svém tahu klikni na zvýrazněnou oblast a otevři otázku. Za správnou odpověď získáš bod. Po každé odpovědi se posuneš dál. Až oba projdete všech šest oblastí, vyhrává hráč s více body. Při shodě je remíza.</p>
+    <p>Ve svém tahu otevři otázku ve zvýrazněné oblasti. Správná odpověď je za jeden bod. Po každé odpovědi se posuneš dál. Po zeměpisu začíná další okruh chemií. Jakmile někdo získá 30 bodů, vyhrává.</p>
   </details>
 </section>
 
@@ -324,10 +339,9 @@ const areas = [
       ['Co rozděluje Zemi na severní a jižní polokouli?', ['Rovník', 'Nultý poledník', 'Obratník Raka', 'Severní polární kruh'], 0, 'Rovník má zeměpisnou šířku 0°.'],
       ['Ve kterém pohoří leží Sněžka?', ['V Jeseníkách', 'V Beskydech', 'Na Šumavě', 'V Krkonoších'], 3, 'Sněžka leží v Krkonoších na česko-polské hranici.']
     ]
-  },
-  { name: 'Cíl', position: [49, 84], color: '#e5d7ff' }
+  }
 ];
-const finishPosition = areas.length - 1;
+const winningScore = 30;
 
 const byId = id => document.getElementById(id);
 const setup = byId('setup');
@@ -352,7 +366,7 @@ const nodes = areas.map(({ name, position: [x, y], color }, index) => {
   const number = document.createElement('span');
   number.className = 'node-number';
   number.setAttribute('aria-hidden', 'true');
-  number.textContent = index === finishPosition ? '◆' : String(index + 1).padStart(2, '0');
+  number.textContent = String(index + 1).padStart(2, '0');
   button.append(number, document.createTextNode(name));
   button.addEventListener('click', openQuestion);
 
@@ -403,9 +417,14 @@ function renderPlayers() {
     area.textContent = areas[player.position].name;
     const points = document.createElement('span');
     points.className = 'points';
-    points.textContent = `${player.score} / ${finishPosition} b.`;
-    points.setAttribute('aria-label', `${player.score} bodů ze ${finishPosition}`);
-    card.append(marker(index), name, area, points);
+    points.textContent = `${player.score} / ${winningScore} b.`;
+    points.setAttribute('aria-label', `${player.score} bodů ze ${winningScore}`);
+    const progress = document.createElement('progress');
+    progress.className = 'score-progress';
+    progress.max = winningScore;
+    progress.value = player.score;
+    progress.setAttribute('aria-label', `Body hráče ${playerName(player, index)}`);
+    card.append(marker(index), name, area, points, progress);
     positions.append(card);
   });
 }
@@ -424,13 +443,25 @@ function showTurn() {
   nodes[player.position].button.focus();
 }
 
+function drawQuestion(position) {
+  const deck = game.decks[position];
+  if (!deck.remaining.length) {
+    deck.remaining = shuffle(areas[position].questions);
+    if (deck.remaining.at(-1) === deck.last) {
+      deck.remaining.unshift(deck.remaining.pop());
+    }
+  }
+  deck.last = deck.remaining.pop();
+  return deck.last;
+}
+
 function openQuestion(event) {
   const player = game.players[game.active];
   const activeNode = nodes[player.position].button;
   if (event.currentTarget !== activeNode || activeNode.disabled) return;
   activeNode.disabled = true;
 
-  const [prompt, options, correct, explanation] = game.decks[player.position].pop();
+  const [prompt, options, correct, explanation] = drawQuestion(player.position);
   status.textContent = `${playerName(player, game.active)} · ${areas[player.position].name}`;
   turn.hidden = false;
   feedback.hidden = true;
@@ -453,7 +484,7 @@ function openQuestion(event) {
       } else {
         button.dataset.result = 'incorrect';
       }
-      player.position++;
+      player.position = (player.position + 1) % areas.length;
       renderPlayers();
 
       const message = passed
@@ -461,8 +492,7 @@ function openQuestion(event) {
         : `Bez bodu. Správná odpověď je ${options[correct]}.`;
       feedback.textContent = `${message} ${explanation}`;
       feedback.hidden = false;
-      const allFinished = game.players.every(candidate => candidate.position === finishPosition);
-      next.textContent = allFinished ? 'Zobrazit výsledek' : 'Další tah';
+      next.textContent = player.score === winningScore ? 'Zobrazit výsledek' : 'Další tah';
       next.hidden = false;
       feedback.focus();
     };
@@ -472,16 +502,14 @@ function openQuestion(event) {
   byId('prompt').focus();
 }
 
-function showResult() {
+function showResult(winnerIndex) {
   const [first, second] = game.players;
-  const winnerIndex = first.score > second.score ? 0 : 1;
-  const tied = first.score === second.score;
   game.active = null;
   renderPlayers();
   turn.hidden = true;
   finish.hidden = false;
   status.hidden = true;
-  byId('result').textContent = tied ? 'Remíza' : `Vyhrává ${playerName(game.players[winnerIndex], winnerIndex)}`;
+  byId('result').textContent = `Vyhrává ${playerName(game.players[winnerIndex], winnerIndex)}`;
   byId('result-detail').textContent = `${playerName(first, 0)} ${first.score} : ${second.score} ${playerName(second, 1)}`;
   byId('result').focus();
 }
@@ -495,7 +523,7 @@ byId('names').addEventListener('submit', event => {
       position: 0,
       score: 0
     })),
-    decks: areas.slice(0, finishPosition).map(area => shuffle(area.questions)),
+    decks: areas.map(() => ({ remaining: [], last: null })),
     active: 0
   };
   setup.hidden = true;
@@ -503,8 +531,8 @@ byId('names').addEventListener('submit', event => {
 });
 
 next.addEventListener('click', () => {
-  if (game.players.every(player => player.position === finishPosition)) {
-    showResult();
+  if (game.players[game.active].score === winningScore) {
+    showResult(game.active);
     return;
   }
   game.active = (game.active + 1) % game.players.length;
@@ -606,7 +634,9 @@ neurons.forEach((neuron, index) => {
 });
 
 const stations = areas.map(({ position: [x, y] }) => ({ x: x * 10, y: y * 5 }));
-const routeAxons = stations.slice(1).map((station, index) => axon(stations[index], station, index % 2 ? 31 : -25));
+const routeAxons = stations.map((station, index) =>
+  axon(station, stations[(index + 1) % stations.length], index % 2 ? 31 : -25)
+);
 const bridgeAxons = [ [13, 30], [27, 38], [49, 30], [67, 82], [69, 84] ].map(([first, second], index) => ({
   ...axon(neurons[first], neurons[second], index % 2 ? 72 : -72),
   phase: 1.15 * index,
