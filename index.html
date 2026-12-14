@@ -7,160 +7,219 @@
 <title>Neuronová mapa</title>
 <style>
 :root {
+  color-scheme: dark;
   font-family: system-ui, sans-serif;
-  color: #eef4fa; background: #101623;
-  --muted: #aeb9ca; --line: #36435b; --panel: #1a2336;
-  --mint: #a7f3d0; --violet: #dbbaff;
+  --ink: #f3eddf;
+  --muted: #bebdb2;
+  --gold: #d2b88a;
+  --border: #514a3c;
+  --panel: #151a16;
+  --mint: #b6e2c7;
+  --violet: #ead4a6;
+  color: var(--ink);
+  background: #101310;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 68% 12%, #202c4c, transparent 56%); }
-main { width: min(1040px, calc(100% - 32px)); margin: 0 auto; padding: 38px 0; }
-header { margin-bottom: 22px; }
-h1 { margin: 0 0 8px; font-size: clamp(2.4rem, 7vw, 4.5rem); letter-spacing: -.055em; line-height: 1.05; }
-h2 { margin: 0 0 16px; font-size: clamp(1.35rem, 3vw, 1.95rem); line-height: 1.26; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 42% 0%, #232d23, transparent 56%), #101310;
+}
+main { width: min(1420px, calc(100% - 64px)); margin: 0 auto; padding: 34px 0 42px; }
+header {
+  margin-bottom: 22px;
+  padding: 6px 0 20px;
+  border-bottom: 1px solid var(--border);
+}
+h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
+h1 { margin: 0 0 5px; font-size: clamp(2.85rem, 7vw, 5.3rem); line-height: 1; letter-spacing: -.05em; }
+h2 { margin: 0 0 17px; font-size: clamp(1.55rem, 3vw, 2.2rem); line-height: 1.12; }
 p { line-height: 1.55; margin: 0 0 16px; }
 .muted, header p { color: var(--muted); }
-.map { overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: #131d30; margin-bottom: 18px; }
-.brain { position: relative; height: clamp(336px, 49vw, 440px); background: radial-gradient(ellipse at 50% 50%, #202e50, transparent 75%); }
+header p { margin: 11px 0 0; }
+.workspace { display: grid; grid-template-columns: minmax(0, 2.45fr) minmax(275px, 1fr); align-items: start; gap: 18px; }
+.map, .card, .player-score {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 18px 38px #05080554;
+}
+.map { overflow: hidden; min-width: 0; }
+.map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 14px clamp(13px, 2.2vw, 24px);
+  border-bottom: 1px solid #474737;
+}
+.map-heading h2 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.65rem); }
+.brain {
+  position: relative;
+  height: clamp(415px, 47vw, 570px);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 51% 47%, #223d33, #101b18 60%, #0c120f 85%),
+    #111914;
+}
+.brain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(#e7d8af0b 1px, transparent 1px),
+    linear-gradient(90deg, #e7d8af0b 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse, black, transparent 88%);
+}
 canvas { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none; }
 ol { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; }
-li { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
-.node { position: relative; display: grid; place-items: center; gap: 5px; width: clamp(80px, 16vw, 152px); min-height: 61px; padding: 7px 4px; text-align: center; line-height: 1.17; font-size: clamp(.72rem, 2.45vw, .98rem); color: var(--node-color); border-color: color-mix(in srgb, var(--node-color), #152136 49%); background: #17243b; box-shadow: 0 0 18px color-mix(in srgb, var(--node-color), transparent 86%); }
-.node:disabled { cursor: default; opacity: 1; }
-.node:not(:disabled) { background: #30425d; outline: 2px solid currentColor; outline-offset: 3px; }
-.node:focus-visible { outline: 3px solid #ffdc8a; outline-offset: 4px; }
-.node-number { font-size: .73rem; font-weight: 850; }
-.tokens { position: absolute; z-index: 1; left: 50%; top: calc(100% - 2px); transform: translateX(-50%); display: flex; justify-content: center; gap: 4px; pointer-events: none; }
-.token { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #25314a; background: var(--mint); color: #10251c; font-size: .72rem; font-weight: 850; }
-.token[data-player="2"] { background: var(--violet); color: #281641; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: clamp(18px, 5vw, 34px); }
-.field-grid, .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-label { display: block; font-weight: 650; }
-input, button { font: inherit; border-radius: 12px; }
-input { display: block; width: 100%; color: inherit; background: #101827; border: 1px solid #53627a; padding: 12px; margin-top: 6px; }
-button { cursor: pointer; border: 1px solid #53627a; color: inherit; background: #25314a; padding: 13px 15px; font-weight: 670; }
-button:hover:not(:disabled) { background: #354461; }
-button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-visible { outline: 3px solid #ffdc8a; outline-offset: 3px; }
-.primary { display: inline-block; margin-top: 16px; color: #10251c; background: var(--mint); border-color: var(--mint); }
-.primary:hover:not(:disabled) { background: #c8ffe8; }
-.answer { text-align: left; }
-.answer b { color: #d7cdfb; margin-right: .4em; }
-.answer[data-result="correct"] { background: #194032; border-color: #8be6b8; }
-.answer[data-result="incorrect"] { background: #4a2636; border-color: #f9a7bb; }
-.answers button:disabled { cursor: default; opacity: 1; }
-.status { color: var(--mint); font-weight: 650; overflow-wrap: anywhere; }
-.map-turn { margin: 0; padding: 12px 20px; border-top: 1px solid var(--line); }
-.feedback { margin: 16px 0 0; padding: 12px 14px; background: #101827; border-radius: 12px; }
-.positions { display: flex; flex-wrap: wrap; gap: 9px 18px; padding: 10px 20px 14px; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
-.positions > span { display: inline-flex; gap: 6px; align-items: center; min-width: 0; }
-.positions .token { flex: 0 0 24px; }
-details { margin-top: 17px; color: var(--muted); }
-details p { margin: 8px 0 0; }
-summary { cursor: pointer; }
-[hidden] { display: none !important; }
-@media (max-width: 540px) {
-  main { padding: 25px 0; }
-  .field-grid, .answers { grid-template-columns: 1fr; }
-}
-:root {
-  color-scheme: dark;
-  --panel: #151c2d;
-  --line: #394762;
-  --mint: #a7f3d0;
-  --violet: #dbbaff;
-}
-body {
-  background:
-    radial-gradient(ellipse at 86% 0%, #272044 0%, transparent 46%),
-    radial-gradient(ellipse at 2% 20%, #122936 0%, transparent 40%),
-    #0d111d;
-}
-header {
-  margin-bottom: 27px;
-  padding: 6px 0 17px;
-  border-bottom: 1px solid #49587580;
-}
-header h1 { font-weight: 780; }
-header p { margin: 0; color: #c8d2ea; }
-.map {
-  background: #10192a;
-  border-color: #44536f;
-  box-shadow: 0 22px 65px #07091480, inset 0 0 0 1px #999df318;
-}
-.map-heading {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  column-gap: 16px;
-  padding: 15px 20px;
-  border-bottom: 1px solid #44536f70;
-  background: #18243a;
-}
-.map-heading h2 { margin: 0; font-size: 1.08rem; }
-.map-heading p { margin: 0; color: #c8d2ea; font-size: .83rem; }
-.brain {
-  height: clamp(365px, 52vw, 490px);
-  background:
-    radial-gradient(ellipse at 47% 50%, #30386b 0%, transparent 68%),
-    radial-gradient(circle, #9fbaff30 1px, transparent 1.3px) 0 0 / 19px 19px,
-    #0e1628;
+li {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
 }
 .node {
-  width: clamp(83px, 16vw, 150px);
-  border-radius: 999px;
-  padding-inline: 8px;
-  border: 1px solid color-mix(in srgb, currentColor 59%, #152136);
-  background: linear-gradient(160deg, #25354e, #141f35);
-  box-shadow: inset 0 0 12px #9caadd21, 0 6px 15px #070b18a8;
-}
-.node-number {
+  position: relative;
   display: grid;
   place-items: center;
-  min-width: 24px;
-  height: 22px;
-  padding-inline: 4px;
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, currentColor 40%, #18263c);
-  background: #121b2c;
-  font-variant-numeric: tabular-nums;
+  gap: 4px;
+  width: clamp(74px, 11vw, 139px);
+  min-height: 49px;
+  padding: 5px 4px 6px;
+  border: 1px solid #7f795f;
+  border-radius: 38px;
+  background: linear-gradient(150deg, #202c24, #121b17 78%);
+  box-shadow: 0 6px 20px #080d0ac9, inset 0 0 0 2px #e4d7aa0e;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.12;
+  font-size: clamp(.72rem, 1.6vw, .96rem);
+  font-weight: 670;
 }
+.node:disabled { cursor: default; opacity: 1; }
 .node:not(:disabled) {
-  background: linear-gradient(155deg, #405378, #263556);
-  box-shadow: 0 0 26px color-mix(in srgb, currentColor 38%, transparent);
+  color: #fff1d2;
+  border-color: #e4c384;
+  background: linear-gradient(140deg, #3c3825, #262f22 85%);
+  box-shadow: 0 0 0 3px #d4b37745, 0 0 27px #e4c38467, 0 5px 18px #0e120e;
 }
-.node:focus-visible { outline-color: #ffdc8a; }
+.node:not(:disabled):hover { background: #4a432c; }
+.node-number {
+  color: var(--node-color);
+  font-size: .69rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .12em;
+}
+.tokens {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: calc(100% - 2px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+.token {
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  border: 2px solid #213229;
+  background: var(--mint);
+  color: #14251e;
+  font-size: .71rem;
+  font-weight: 820;
+}
+.token[data-player="2"] { background: var(--violet); color: #3a2917; }
+.card { padding: clamp(17px, 2.7vw, 28px); }
+.field-grid, .answers { display: grid; grid-template-columns: 1fr; gap: 9px; }
+label { display: block; color: var(--muted); font-weight: 590; font-size: .88rem; }
+input, button { font: inherit; border-radius: 7px; }
+input {
+  display: block;
+  width: 100%;
+  color: inherit;
+  background: #101610;
+  border: 1px solid #625b47;
+  padding: 10px 11px;
+  margin-top: 5px;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #6b604a;
+  color: inherit;
+  background: #232b20;
+  padding: 10px 13px;
+  font-weight: 620;
+}
+button:hover:not(:disabled) { background: #333d2e; }
+button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-visible {
+  outline: 2px solid #e8c986;
+  outline-offset: 3px;
+}
+.motion {
+  padding: 6px 8px;
+  background: transparent;
+  color: #ded0b3;
+  font-size: .78rem;
+}
+.primary {
+  display: inline-block;
+  margin-top: 15px;
+  color: #211b13;
+  background: #e1c49a;
+  border-color: #e1c49a;
+}
+.primary:hover:not(:disabled) { background: #f5dfb9; }
+.answer { text-align: left; }
+.answer b { color: #e8cb9a; margin-right: .55em; }
+.answer[data-result="correct"] { background: #23392d; border-color: #a4d5b9; }
+.answer[data-result="incorrect"] { background: #452c2b; border-color: #e9afa4; }
+.answers button:disabled { cursor: default; opacity: 1; }
+.status { color: #ead5a9; font-weight: 620; overflow-wrap: anywhere; }
+.map-turn { margin: 0; padding: 12px clamp(13px, 2.2vw, 24px); border-top: 1px solid #474737; }
+.feedback { margin: 15px 0 0; padding: 12px; background: #101711; border-radius: 7px; }
 .positions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 0;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 15px;
 }
 .player-score {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 5px 10px;
-  border: 1px solid #394762;
-  border-radius: 16px;
-  background: #151e32;
-  padding: 12px 14px;
+  gap: 2px 9px;
+  padding: 10px 12px;
 }
-.player-score[data-active="true"] { border-color: #9eb4eb; background: #202c47; }
+.player-score[data-active="true"] { border-color: #baa176; background: #212a20; }
 .player-score .token { grid-column: 1; grid-row: 1 / span 2; }
-.player-name { grid-column: 2; grid-row: 1; color: #eef4fa; font-weight: 740; }
-.player-area { grid-column: 2; grid-row: 2; font-size: .83rem; color: #c6d1e6; }
-.points { grid-column: 3; grid-row: 1 / span 2; white-space: nowrap; color: #d7ecff; font-weight: 760; }
-.card { box-shadow: 0 16px 48px #080c1875; }
-.map-turn { background: #18243a; padding-block: 13px; }
-@media (max-width: 560px) {
-  .positions { gap: 8px; }
-  .player-score { padding: 8px; grid-template-columns: auto minmax(0, 1fr); gap: 3px 6px; }
+.player-name { grid-column: 2; grid-row: 1; overflow-wrap: anywhere; }
+.player-area { grid-column: 2; grid-row: 2; color: var(--muted); font-size: .78rem; }
+.points { grid-column: 3; grid-row: 1 / span 2; color: #f0d7ac; font-weight: 730; white-space: nowrap; }
+details { margin-top: 15px; color: var(--muted); }
+details p { margin: 7px 0 0; }
+summary { cursor: pointer; }
+[hidden] { display: none !important; }
+@media (max-width: 850px) {
+  main { width: min(710px, calc(100% - 32px)); padding-top: 24px; }
+  .workspace { grid-template-columns: 1fr; }
+  #setup { grid-row: 1; }
+  .field-grid, .answers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 460px) {
+  .brain { height: 350px; }
+  .answers { grid-template-columns: 1fr; }
+  .positions { gap: 7px; }
+  .player-score { padding: 7px; grid-template-columns: auto minmax(0, 1fr); }
   .player-score .token { grid-row: 1; }
-  .player-area { grid-column: 1 / -1; }
   .points { grid-column: 1 / -1; grid-row: 3; }
 }
 </style>
@@ -173,10 +232,11 @@ header p { margin: 0; color: #c8d2ea; }
 </header>
 
 <section class="positions" id="positions" aria-label="Skóre a postup hráčů" aria-live="polite" hidden></section>
+<div class="workspace">
 <section class="map" aria-labelledby="map-title">
   <div class="map-heading">
     <h2 id="map-title">Mapa mozku</h2>
-    <p>6 oblastí · 1 bod za správnou odpověď</p>
+    <button class="motion" id="motion" type="button">Pozastavit animaci</button>
   </div>
   <div class="brain">
     <canvas aria-hidden="true"></canvas>
@@ -211,6 +271,7 @@ header p { margin: 0; color: #c8d2ea; }
   <p id="result-detail" class="muted"></p>
   <button class="primary" id="restart" type="button">Nová partie</button>
 </section>
+</div>
 </main>
 <script>
 'use strict';
@@ -461,86 +522,255 @@ byId('restart').addEventListener('click', () => {
 const brain = document.querySelector('.brain');
 const canvas = brain.querySelector('canvas');
 const ctx = canvas.getContext('2d');
+const plate = document.createElement('canvas');
+const background = plate.getContext('2d');
+const motion = byId('motion');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-function drawNetwork() {
-  const { width, height } = brain.getBoundingClientRect();
-  const scale = window.devicePixelRatio || 1;
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
-  ctx.setTransform(scale * width / 100, 0, 0, scale * height / 100, 0, 0);
+const outline = new Path2D(
+  'M493 102 C461 48 390 41 344 62 C283 40 222 80 192 113 ' +
+  'C141 114 105 145 97 182 C72 201 78 237 88 261 C67 303 92 339 120 359 ' +
+  'C125 411 177 437 221 431 C243 462 287 459 321 451 C358 473 410 454 439 430 ' +
+  'C465 421 483 400 501 381 C519 402 543 425 568 431 C594 458 638 467 681 450 ' +
+  'C730 465 763 449 781 431 C835 434 880 405 882 365 C916 346 934 300 912 265 ' +
+  'C929 221 910 192 894 180 C884 140 840 112 801 114 C766 75 712 43 649 61 ' +
+  'C595 39 532 52 506 103 C501 110 497 110 493 102 Z'
+);
+const folds = new Path2D(
+  'M500 111 C479 140 517 156 492 184 S503 232 495 258 S483 299 502 321 S485 355 501 381 ' +
+  'M111 188 Q146 181 156 156 T207 132 T279 100 M112 254 Q135 226 167 237 T226 226 T274 181 T316 164 ' +
+  'M181 115 Q219 144 246 132 T309 115 T359 88 M312 77 Q330 103 357 108 T420 117 T457 144 ' +
+  'M115 326 Q154 309 179 322 T240 306 T289 262 T336 254 Q370 252 381 223 T443 193 ' +
+  'M144 380 Q185 365 215 389 T273 387 T326 353 Q344 330 382 333 Q423 337 457 308 ' +
+  'M260 425 Q311 427 338 401 T403 396 T465 369 M186 266 Q189 291 220 281 T264 245 ' +
+  'M366 151 Q384 145 402 161 T453 170 M329 298 Q350 282 383 292 T440 271 ' +
+  'M886 193 Q852 170 828 175 T773 137 T714 108 M886 252 Q858 231 828 248 T776 229 T752 194 T705 171 ' +
+  'M820 115 Q791 148 747 127 T670 95 M681 74 Q651 105 619 99 T557 115 T529 149 ' +
+  'M893 315 Q860 305 828 319 T768 312 T725 274 T671 262 T618 234 T557 202 ' +
+  'M864 383 Q828 361 793 381 T732 385 T680 352 T621 333 T553 312 ' +
+  'M751 424 Q707 429 669 405 T601 394 T536 365 M817 276 Q797 295 772 275 T747 251 ' +
+  'M642 156 Q615 145 592 156 T546 177 M671 300 Q640 289 618 297 T563 275'
+);
 
-  const folds = new Path2D('M49 10 Q37 1 27 9 Q14 8 11 22 Q3 30 9 44 Q3 56 12 68 Q12 76 25 79 Q30 90 44 87 Q48 95 54 94 Q60 92 62 84 Q77 88 83 77 Q93 74 94 61 Q100 50 93 39 Q95 23 84 19 Q79 8 66 10 Q56 2 49 10 Z');
-  const tissue = ctx.createLinearGradient(10, 0, 90, 92);
-  tissue.addColorStop(0, '#4d79a45c');
-  tissue.addColorStop(.55, '#676cd660');
-  tissue.addColorStop(1, '#a466d659');
-  ctx.fillStyle = tissue;
-  ctx.fill(folds);
-  ctx.strokeStyle = '#676ed74d';
-  ctx.lineWidth = 2.2;
-  ctx.stroke(folds);
-  ctx.strokeStyle = '#a5b0ef';
-  ctx.lineWidth = .38;
-  ctx.stroke(folds);
+let seed = 81429;
+function random() {
+  seed = (1664525 * seed + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
 
-  ctx.save();
-  ctx.clip(folds);
-  for (let dot = 0; dot < 210; dot++) {
-    const x = (dot * 37.41) % 100;
-    const y = (dot * 53.73) % 100;
-    ctx.fillStyle = dot % 7 === 0 ? '#d5d9ff91' : '#a9b5ed3b';
-    ctx.fillRect(x, y, .21, .29);
-  }
-  ctx.restore();
-
-  const branches = new Path2D('M49 10 C45 17 51 24 48 32 C45 40 56 47 50 57 C44 65 53 73 49 84 M17 18 Q24 17 25 25 Q26 32 34 31 M11 39 Q21 39 22 46 Q23 50 30 51 M29 10 Q34 19 41 16 M60 15 Q64 24 73 24 M84 24 Q80 41 91 44 M66 36 Q60 43 67 49 M28 74 Q33 65 42 70 M57 66 Q67 74 77 69 M15 65 Q22 63 26 70 M80 66 Q88 67 89 58 M57 80 Q61 75 69 77');
-  ctx.strokeStyle = '#998df363';
-  ctx.lineWidth = 1.15;
-  ctx.stroke(branches);
-  ctx.strokeStyle = '#c4bafb9c';
-  ctx.lineWidth = .24;
-  ctx.stroke(branches);
-
-  areas.forEach(({ position: [x, y], color }, index) => {
-    for (const [dx, dy] of [[-8, -8], [8, 8], [-9, 8]]) {
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.quadraticCurveTo(x + dx * .8, y, x + dx, y + dy);
-      ctx.strokeStyle = color + '60';
-      ctx.lineWidth = .3;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(x + dx, y + dy, .33, .65, 0, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-    }
-    if (index === finishPosition) return;
-    const [nextX, nextY] = areas[index + 1].position;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo((x + nextX) / 2, (y + nextY) / 2 - 7, nextX, nextY);
-    ctx.strokeStyle = color + '54';
-    ctx.lineWidth = 1.75;
-    ctx.stroke();
-    ctx.strokeStyle = '#c5deff';
-    ctx.lineWidth = .38;
-    ctx.stroke();
-
-    const midX = (x + nextX) / 2;
-    const midY = (y + nextY) / 2 - 3.5;
-    ctx.save();
-    ctx.translate(midX, midY);
-    ctx.rotate(Math.atan2(nextY - y, nextX - x));
-    ctx.beginPath();
-    ctx.moveTo(-1.3, -1.05);
-    ctx.lineTo(1.05, 0);
-    ctx.lineTo(-1.3, 1.05);
-    ctx.stroke();
-    ctx.restore();
+const neurons = [];
+for (let index = 0; index < 106; index++) {
+  const angle = random() * Math.PI * 2;
+  const radius = Math.sqrt(random());
+  const side = index % 2;
+  neurons.push({
+    x: (side ? 707 : 293) + Math.cos(angle) * radius * 185,
+    y: 256 + Math.sin(angle) * radius * 162,
+    size: .8 + random() * 2.5,
+    branches: Array.from({ length: 5 }, (_, branch) => ({
+      angle: angle + branch * 1.256 + (random() - .5) * .55,
+      length: 9 + random() * 20,
+      bend: (random() - .5) * 13
+    }))
   });
 }
 
-new ResizeObserver(drawNetwork).observe(brain);
+function axon(from, to, bend) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const distance = Math.hypot(dx, dy);
+  return {
+    from, to,
+    x: (from.x + to.x) / 2 - dy / distance * bend,
+    y: (from.y + to.y) / 2 + dx / distance * bend
+  };
+}
+
+const connections = [];
+neurons.forEach((neuron, index) => {
+  const nearby = neurons
+    .slice(index + 1)
+    .map(candidate => ({ candidate, distance: Math.hypot(candidate.x - neuron.x, candidate.y - neuron.y) }))
+    .filter(({ distance }) => distance > 20 && distance < 139)
+    .sort((first, second) => first.distance - second.distance)
+    .slice(0, 3);
+
+  nearby.forEach(({ candidate }, offset) => {
+    connections.push({
+      ...axon(neuron, candidate, (random() - .5) * 58),
+      phase: (index % 7) * .71 + offset * .2 + random() * .4,
+      period: 5 + random() * 5,
+      color: index % 3 === 0 ? '229, 198, 129' : '142, 223, 188'
+    });
+  });
+});
+
+const stations = areas.map(({ position: [x, y] }) => ({ x: x * 10, y: y * 5 }));
+const routeAxons = stations.slice(1).map((station, index) => axon(stations[index], station, index % 2 ? 31 : -25));
+const bridgeAxons = [ [13, 30], [27, 38], [49, 30], [67, 82], [69, 84] ].map(([first, second], index) => ({
+  ...axon(neurons[first], neurons[second], index % 2 ? 72 : -72),
+  phase: 1.15 * index,
+  period: 6 + .4 * index,
+  color: '226, 192, 128'
+}));
+
+function strokeAxon(context, line) {
+  context.beginPath();
+  context.moveTo(line.from.x, line.from.y);
+  context.quadraticCurveTo(line.x, line.y, line.to.x, line.to.y);
+  context.stroke();
+}
+
+function along(line, t) {
+  const u = 1 - t;
+  return {
+    x: u * u * line.from.x + 2 * t * u * line.x + t * t * line.to.x,
+    y: u * u * line.from.y + 2 * t * u * line.y + t * t * line.to.y
+  };
+}
+
+function dot(context, x, y, radius) {
+  context.beginPath();
+  context.arc(x, y, radius, 0, Math.PI * 2);
+  context.fill();
+}
+
+function paintPlate() {
+  const tissue = background.createLinearGradient(80, 90, 900, 400);
+  tissue.addColorStop(0, '#69866a3d');
+  tissue.addColorStop(.4, '#466e5f65');
+  tissue.addColorStop(.75, '#3e5b4bb0');
+  tissue.addColorStop(1, '#8e865343');
+  background.fillStyle = tissue;
+  background.fill(outline);
+  background.strokeStyle = '#b2c49426';
+  background.lineWidth = 7;
+  background.stroke(outline);
+  background.strokeStyle = '#c9c59aaf';
+  background.lineWidth = 1.25;
+  background.stroke(outline);
+
+  background.save();
+  background.clip(outline);
+  background.strokeStyle = '#192c23b8';
+  background.lineWidth = 9;
+  background.stroke(folds);
+  background.strokeStyle = '#a8be9f66';
+  background.lineWidth = 1.6;
+  background.stroke(folds);
+  background.strokeStyle = '#a5b99d33';
+  background.lineWidth = .85;
+  connections.forEach(line => strokeAxon(background, line));
+  bridgeAxons.forEach(line => strokeAxon(background, line));
+
+  for (const neuron of neurons) {
+    for (const branch of neuron.branches) {
+      const endX = neuron.x + Math.cos(branch.angle) * branch.length;
+      const endY = neuron.y + Math.sin(branch.angle) * branch.length;
+      background.beginPath();
+      background.moveTo(neuron.x, neuron.y);
+      background.quadraticCurveTo((neuron.x + endX) / 2 - branch.bend, (neuron.y + endY) / 2 + branch.bend, endX, endY);
+      background.strokeStyle = '#94c9a34d';
+      background.lineWidth = .7;
+      background.stroke();
+      background.fillStyle = '#c1dfab78';
+      dot(background, endX, endY, .7);
+    }
+
+    background.fillStyle = '#bedfba32';
+    dot(background, neuron.x, neuron.y, neuron.size + 2.4);
+    background.fillStyle = '#bbd7adad';
+    dot(background, neuron.x, neuron.y, neuron.size);
+  }
+  background.restore();
+
+  for (const line of routeAxons) {
+    background.strokeStyle = '#070c09c7';
+    background.lineWidth = 10;
+    strokeAxon(background, line);
+    background.strokeStyle = '#c0a76e90';
+    background.lineWidth = 2.4;
+    strokeAxon(background, line);
+    const middle = along(line, .5);
+    background.fillStyle = '#dbc391';
+    dot(background, middle.x, middle.y, 3);
+  }
+}
+
+function paintSignal(line, seconds, period, phase, color, strength) {
+  const cycle = ((seconds + phase) / period) % 1;
+  if (cycle > .70) return;
+  const progress = cycle / .70;
+  const envelope = Math.sin(progress * Math.PI);
+  ctx.strokeStyle = `rgba(${color}, ${envelope * strength * .91})`;
+  ctx.lineWidth = strength * 2.1;
+  strokeAxon(ctx, line);
+
+  const signal = along(line, progress);
+  ctx.fillStyle = `rgba(${color}, ${envelope * strength * .35})`;
+  dot(ctx, signal.x, signal.y, 6);
+  ctx.fillStyle = `rgba(${color}, ${envelope * strength})`;
+  dot(ctx, signal.x, signal.y, 2.2);
+}
+
+function paintFrame(seconds) {
+  ctx.clearRect(0, 0, 1000, 500);
+  ctx.drawImage(plate, 0, 0, 1000, 500);
+  ctx.save();
+  ctx.clip(outline);
+  connections.forEach((line, index) => {
+    if (index % 3 === 0) paintSignal(line, seconds, line.period, line.phase, line.color, .81);
+  });
+  bridgeAxons.forEach(line => paintSignal(line, seconds, line.period, line.phase, line.color, .94));
+  ctx.restore();
+  routeAxons.forEach((line, index) => paintSignal(line, seconds, 4.7, index * .83, '235, 209, 147', 1));
+}
+
+let frame = null;
+let seconds = 0;
+let lastFrame = 0;
+let userMotionPreference = null;
+const shouldMove = () => userMotionPreference ?? !reducedMotion.matches;
+
+function animate(time) {
+  if (lastFrame) seconds += Math.min((time - lastFrame) / 1000, .05);
+  lastFrame = time;
+  paintFrame(seconds);
+  frame = requestAnimationFrame(animate);
+}
+
+function syncMotion() {
+  const enabled = shouldMove();
+  motion.textContent = enabled ? 'Pozastavit animaci' : 'Spustit animaci';
+  if (!enabled || document.hidden) {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    lastFrame = 0;
+  } else if (frame === null) {
+    frame = requestAnimationFrame(animate);
+  }
+}
+
+function resizeNetwork() {
+  const { width, height } = brain.getBoundingClientRect();
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  plate.width = canvas.width = Math.max(1, Math.round(width * scale));
+  plate.height = canvas.height = Math.max(1, Math.round(height * scale));
+  for (const context of [ctx, background]) {
+    context.setTransform(canvas.width / 1000, 0, 0, canvas.height / 500, 0, 0);
+  }
+  paintPlate();
+  paintFrame(seconds);
+}
+
+motion.addEventListener('click', () => {
+  userMotionPreference = !shouldMove();
+  syncMotion();
+});
+reducedMotion.addEventListener('change', syncMotion);
+document.addEventListener('visibilitychange', syncMotion);
+new ResizeObserver(resizeNetwork).observe(brain);
+syncMotion();
 </script>
 </body>
 </html>
