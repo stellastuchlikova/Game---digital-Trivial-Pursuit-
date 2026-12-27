@@ -385,6 +385,100 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+.welcome-copy h1 {
+  text-shadow: 0 0 14px #fff0bc60, 0 0 45px #a4d3a89a, 0 0 90px #6eac7970;
+  animation: title-glow 4.8s ease-in-out infinite alternate;
+}
+@keyframes title-glow {
+  from { text-shadow: 0 0 12px #fff0bc3b, 0 0 30px #a4d3a859; }
+  to { text-shadow: 0 0 20px #fff0bca8, 0 0 58px #a4d3a8b8, 0 0 92px #6eac797d; }
+}
+:root[data-motion="paused"] .welcome-copy h1 { animation-play-state: paused; }
+.intro-art { inset: 0 -7% 0 16%; opacity: .94; }
+.intro::after { background: linear-gradient(90deg, #121b15 1%, #121b15d6 23%, #121b150d 75%); }
+.game-view { display: flex; flex-direction: column; gap: 12px; }
+.game-view header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin: 0;
+  padding: 0 0 12px;
+}
+.game-view h1 { font-size: clamp(2.4rem, 5vw, 3.9rem); }
+.game-view header p { margin: 4px 0 0; font-size: .85rem; }
+.game-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.game-actions button { min-height: 40px; }
+.game-view .workspace {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) clamp(285px, 30vw, 395px);
+  align-items: stretch;
+  gap: 14px;
+}
+.game-view .map { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.game-view .brain { height: auto; min-height: 320px; }
+.game-view .map-heading { padding-block: 9px; }
+.game-view .node { width: clamp(75px, 12vw, 136px); }
+.game-sidebar {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  gap: 12px;
+}
+.game-view .positions { margin: 0; gap: 7px; grid-template-columns: 1fr; }
+.game-view .player-score {
+  padding: 8px 11px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  font-size: .9rem;
+  gap: 1px 8px;
+}
+.game-view .player-score .token { grid-row: 1 / span 2; }
+.game-view .points { grid-column: 3; grid-row: 1 / span 2; }
+.game-view .score-progress { height: 4px; margin-top: 4px; }
+.game-view .card { padding: clamp(12px, 1.4vw, 20px); }
+.game-view .card h2 { font-size: clamp(1.25rem, 2vw, 1.75rem); margin-bottom: 11px; }
+.game-view .turn-tools { margin-bottom: 6px; }
+.game-view .clock { flex-basis: 44px; width: 44px; font-size: .85rem; }
+.game-view .clock::before { width: 37px; }
+.game-view .answers { grid-template-columns: 1fr; gap: 6px; }
+.game-view .answer { padding: 7px 9px; font-size: .92rem; }
+.game-view .feedback { font-size: .86rem; padding: 8px 9px; margin-top: 9px; }
+.game-view .primary { margin-top: 10px; }
+.waiting { align-self: start; }
+.waiting .status { margin-bottom: 3px; }
+.settings-dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 0;
+  color: var(--ink);
+  background: #19241b;
+  border: 1px solid #ac956b;
+  border-radius: 17px;
+  box-shadow: 0 10px 80px #080f0a;
+}
+.settings-dialog[open] { animation: arrival .25s both; }
+.settings-dialog::backdrop { background: #080e0bcf; backdrop-filter: blur(7px); }
+.settings-dialog .card { padding: 24px; border: 0; }
+.settings-dialog .entry-actions { margin-top: 15px; }
+@media (min-width: 850px) and (min-height: 610px) {
+  main:has(.game-view:not([hidden])) { padding-block: 12px; width: min(1560px, calc(100% - 32px)); }
+  .game-view { height: calc(100dvh - 24px); }
+  .game-sidebar { min-height: 0; }
+  .game-panel { min-height: 0; overflow-y: auto; }
+}
+@media (max-width: 849px) {
+  .game-view .workspace { grid-template-columns: minmax(0, 1fr); }
+  .game-view .brain { height: clamp(275px, 63vw, 420px); min-height: 0; }
+  .game-view .positions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-view .player-score { grid-template-columns: auto minmax(0, 1fr); }
+  .game-view .player-score .token { grid-row: 1; }
+  .game-view .points { grid-column: 1 / -1; grid-row: 3; }
+  .intro-art { inset: 0 -49% 0 -10%; opacity: .69; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-copy h1 { animation: none; }
+}
 </style>
 </head>
 <body>
@@ -396,7 +490,7 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
   <div class="intro-body">
     <section class="welcome-copy" id="welcome" aria-labelledby="welcome-title">
       <h1 id="welcome-title" tabindex="-1">Synapse</h1>
-      <p>Vědomostní souboj pro dva</p>
+      <p>propoj své středoškolské vědomosti</p>
       <div class="entry-actions">
         <button class="primary" id="show-rules" type="button">Jak se hraje</button>
         <button id="skip-intro" type="button">Přeskočit k nastavení</button>
@@ -446,25 +540,26 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
     </section>
   </div>
 </section>
-<div id="game-screen" hidden>
-<header>
-  <h1>Synapse</h1>
-  <p id="game-goal"></p>
-</header>
-
-<section class="positions" id="positions" aria-label="Skóre a postup hráčů" aria-live="polite" hidden></section>
-<div class="workspace">
-<section class="map" aria-labelledby="map-title">
-  <div class="map-heading">
-    <h2 id="map-title">Mapa mozku</h2>
-    <button class="motion" id="motion" type="button">Pozastavit animaci</button>
-  </div>
-  <div class="brain">
-    <ol id="route" aria-label="Pořadí oblastí v okruhu"></ol>
-  </div>
-  <p class="status map-turn" id="status" aria-live="polite" hidden></p>
-</section>
-
+<div id="game-screen" class="game-view" hidden>
+  <header>
+    <div><h1>Synapse</h1><p id="game-goal"></p></div>
+    <nav class="game-actions" aria-label="Ovládání partie">
+      <button id="open-settings" type="button">Nastavení</button>
+      <button id="open-exit" type="button">Ukončit hru</button>
+    </nav>
+  </header>
+  <div class="workspace">
+    <section class="map" aria-labelledby="map-title">
+      <div class="map-heading"><h2 id="map-title">Mapa mozku</h2></div>
+      <div class="brain"><ol id="route" aria-label="Pořadí oblastí v okruhu"></ol></div>
+    </section>
+    <aside class="game-sidebar" aria-label="Skóre a aktuální tah">
+      <section class="positions" id="positions" aria-label="Skóre a postup hráčů" aria-live="polite" hidden></section>
+      <div class="game-panel">
+        <section class="card waiting" id="waiting">
+          <p class="status" id="status" aria-live="polite"></p>
+          <button class="primary" id="open-question" type="button">Otevřít otázku</button>
+        </section>
 <section class="card" id="turn" hidden>
   <div class="turn-tools">
     <p class="turn-area" id="turn-area"></p>
@@ -481,8 +576,27 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
   <p id="result-detail" class="muted"></p>
   <button class="primary" id="restart" type="button">Nová partie</button>
 </section>
+      </div>
+    </aside>
+  </div>
 </div>
-</div>
+<dialog class="settings-dialog" id="settings" aria-labelledby="settings-title">
+  <form method="dialog" class="card">
+    <h2 id="settings-title">Nastavení hry</h2>
+    <button id="motion" type="button">Pozastavit animaci</button>
+    <div class="entry-actions"><button class="primary" type="submit">Zpět do hry</button></div>
+  </form>
+</dialog>
+<dialog class="settings-dialog" id="exit-game" aria-labelledby="exit-title">
+  <form method="dialog" class="card">
+    <h2 id="exit-title">Ukončit partii?</h2>
+    <p class="muted">Po návratu na úvod začneš příště s novým skóre.</p>
+    <div class="entry-actions">
+      <button type="submit" value="back" autofocus>Zpět do hry</button>
+      <button class="primary" type="submit" value="exit">Vrátit se na úvod</button>
+    </div>
+  </form>
+</dialog>
 </main>
 <script>
 'use strict';
@@ -549,6 +663,11 @@ const next = byId('next');
 const positions = byId('positions');
 const status = byId('status');
 const route = byId('route');
+const waiting = byId('waiting');
+const openButton = byId('open-question');
+const settings = byId('settings');
+const exitGame = byId('exit-game');
+let questionClock = null;
 const nodes = areas.map(({ name, position: [x, y], color }, index) => {
   const item = document.createElement('li');
   item.style.setProperty('--x', x + '%');
@@ -707,11 +826,11 @@ function playerName(player, index) {
 function showTurn() {
   const player = game.players[game.active];
   turn.hidden = true;
-  status.hidden = false;
-  status.textContent = `${playerName(player, game.active)} · Otevři oblast ${areas[player.position].name}.`;
+  waiting.hidden = false;
+  status.textContent = `Na tahu je ${playerName(player, game.active)} · ${areas[player.position].name}`;
   nodes.forEach(({ button }, index) => { button.disabled = index !== player.position; });
   renderPlayers();
-  nodes[player.position].button.focus();
+  openButton.focus();
 }
 
 function drawQuestion(position) {
@@ -726,29 +845,32 @@ function drawQuestion(position) {
   return deck.last;
 }
 
-function openQuestion(event) {
+function openQuestion() {
   const player = game.players[game.active];
   const activeNode = nodes[player.position].button;
-  if (event.currentTarget !== activeNode || activeNode.disabled) return;
+  if (activeNode.disabled) return;
   activeNode.disabled = true;
 
   const [prompt, options, correct, explanation] = drawQuestion(player.position);
-  status.textContent = `${playerName(player, game.active)} · ${areas[player.position].name}`;
+  waiting.hidden = true;
   turn.hidden = false;
   feedback.hidden = true;
   next.hidden = true;
   byId('prompt').textContent = prompt;
   answerList.replaceChildren();
-  byId('turn-area').textContent = areas[player.position].name;
+  byId('turn-area').textContent = `${playerName(player, game.active)} · ${areas[player.position].name}`;
   const clock = byId('clock');
   const clockLabel = byId('clock-label');
-  const deadline = performance.now() + questionSeconds * 1000;
+  let remaining = questionSeconds * 1000;
+  let deadline = performance.now() + remaining;
+  let ticker = null;
   let answered = false;
 
   function settle(selection) {
     if (answered) return;
     answered = true;
     clearInterval(ticker);
+    questionClock = null;
     const expired = performance.now() >= deadline;
     const passed = !expired && selection === correct;
     buttons.forEach(button => { button.disabled = true; });
@@ -784,20 +906,53 @@ function openQuestion(event) {
     button.type = 'button';
     button.className = 'answer';
     const letter = document.createElement('b');
-    letter.textContent = 'ABCD'[index];
+    letter.textContent = String(index + 1);
     button.append(letter, document.createTextNode(option));
     button.onclick = () => settle(index);
     return button;
   });
   answerList.append(...buttons);
-  updateClock(questionSeconds * 1000);
-  const ticker = setInterval(() => {
-    const remaining = deadline - performance.now();
-    if (remaining <= 0) settle(null);
+  function tick() {
+    remaining = Math.max(0, deadline - performance.now());
+    if (remaining === 0) settle(null);
     else updateClock(remaining);
-  }, 100);
+  }
+
+  questionClock = {
+    pause() {
+      tick();
+      clearInterval(ticker);
+    },
+    resume() {
+      deadline = performance.now() + remaining;
+      ticker = setInterval(tick, 100);
+    },
+    stop() {
+      clearInterval(ticker);
+      answered = true;
+    }
+  };
+  updateClock(remaining);
+  questionClock.resume();
   byId('prompt').focus();
 }
+
+openButton.addEventListener('click', openQuestion);
+document.addEventListener('keydown', event => {
+  if (turn.hidden || settings.open || exitGame.open || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'Enter' && event.target === feedback && !next.hidden) {
+    event.preventDefault();
+    next.click();
+    return;
+  }
+  if (event.key.length === 1 && '1234'.includes(event.key)) {
+    const button = answerList.children[Number(event.key) - 1];
+    if (button && !button.disabled) {
+      event.preventDefault();
+      button.click();
+    }
+  }
+});
 
 function showResult(winnerIndex) {
   const [first, second] = game.players;
@@ -805,7 +960,7 @@ function showResult(winnerIndex) {
   renderPlayers();
   turn.hidden = true;
   finish.hidden = false;
-  status.hidden = true;
+  waiting.hidden = true;
   byId('result').textContent = `Vyhrává ${playerName(game.players[winnerIndex], winnerIndex)}`;
   byId('result-detail').textContent = `${playerName(first, 0)} ${first.score} : ${second.score} ${playerName(second, 1)}`;
   byId('result').focus();
@@ -841,15 +996,33 @@ next.addEventListener('click', () => {
   showTurn();
 });
 
-byId('restart').addEventListener('click', () => {
+function returnToIntro(stage) {
+  questionClock?.stop();
+  questionClock = null;
   game = null;
+  turn.hidden = true;
   finish.hidden = true;
   gameScreen.hidden = true;
   intro.hidden = false;
   renderPlayers();
   byId('intro-art').append(canvas);
-  showIntroStage('modes');
+  showIntroStage(stage);
   resizeNetwork();
+}
+
+function openGameDialog(dialog) {
+  questionClock?.pause();
+  dialog.returnValue = '';
+  dialog.showModal();
+}
+
+byId('restart').addEventListener('click', () => returnToIntro('modes'));
+byId('open-settings').addEventListener('click', () => openGameDialog(settings));
+byId('open-exit').addEventListener('click', () => openGameDialog(exitGame));
+settings.addEventListener('close', () => questionClock?.resume());
+exitGame.addEventListener('close', () => {
+  if (exitGame.returnValue === 'exit') returnToIntro('welcome');
+  else questionClock?.resume();
 });
 
 const brain = document.querySelector('.brain');
@@ -1048,8 +1221,100 @@ function paintSignal(line, seconds, period, phase, color, strength) {
   dot(ctx, signal.x, signal.y, 2.2);
 }
 
+const cellBody = new Path2D(
+  'M-16 -23 C-24 -34 -27 -36 -32 -37 C-24 -24 -34 -18 -46 -12 ' +
+  'C-31 -11 -28 -4 -36 7 C-43 15 -47 16 -52 23 C-33 16 -21 18 -18 31 ' +
+  'C-15 41 -17 49 -20 56 C-11 47 -8 37 2 32 C12 26 24 31 34 39 ' +
+  'C28 25 19 16 28 9 C36 4 46 7 59 12 C46 2 28 -4 26 -18 ' +
+  'C24 -30 32 -39 31 -48 C24 -36 14 -33 7 -26 C-2 -18 -9 -17 -16 -23 Z'
+);
+
+const anatomyCells = [
+  [402, 112, .82, -.55], [534, 261, 1.35, -.26], [746, 111, 1.07, .97],
+  [744, 345, 1.12, -1.02], [957, 233, .9, 2.88], [876, 430, .86, -2.05],
+  [398, 409, .82, -2.4], [604, 435, .57, -.86], [949, 58, .69, 2.15],
+  [122, 102, .66, -.86], [170, 415, .68, .18], [593, 57, .53, 2.38]
+].map(([x, y, size, angle], index) => {
+  const dendrites = new Path2D();
+  for (let branch = 0; branch < 7; branch++) {
+    const direction = branch * .83 + .65;
+    const dx = Math.cos(direction);
+    const dy = Math.sin(direction);
+    const length = 61 + random() * 58;
+    const midX = dx * length * .53;
+    const midY = dy * length * .53;
+    const endX = dx * length;
+    const endY = dy * length;
+    dendrites.moveTo(dx * 18, dy * 18);
+    dendrites.bezierCurveTo(midX - dy * 16, midY + dx * 16, midX + dy * 13, midY - dx * 13, endX, endY);
+    for (const side of [-1, 1]) {
+      dendrites.moveTo(midX, midY);
+      dendrites.quadraticCurveTo(endX * .84, endY * .84, endX * .91 + dy * side * 23, endY * .91 - dx * side * 23);
+    }
+  }
+  const nerve = { from: { x: 24, y: 1 }, to: { x: 200, y: 23 }, x: 101, y: 61 };
+  const terminals = new Path2D();
+  for (let branch = -2; branch <= 2; branch++) {
+    terminals.moveTo(184, 28);
+    terminals.quadraticCurveTo(221, 35, 229 + Math.abs(branch) * 7, 23 + branch * 17);
+    terminals.moveTo(229 + Math.abs(branch) * 7, 23 + branch * 17);
+    terminals.arc(229 + Math.abs(branch) * 7, 23 + branch * 17, 2.6, 0, Math.PI * 2);
+  }
+  return { x, y, size, angle, dendrites, nerve, terminals, phase: index * 1.57, period: 3.7 + random() * 4.5 };
+});
+
+function paintAnatomy(context, cell, seconds, scale = 1) {
+  const wave = ((seconds + cell.phase) / cell.period) % 1;
+  const glow = .18 + .82 * Math.sin(Math.PI * wave) ** 4;
+  context.save();
+  context.translate(cell.x, cell.y);
+  context.rotate(cell.angle);
+  context.scale(cell.size * scale, cell.size * scale);
+  context.lineCap = 'round';
+  context.strokeStyle = `rgba(147, 222, 169, ${glow * .75})`;
+  context.lineWidth = 1.4;
+  context.stroke(cell.dendrites);
+  context.lineWidth = 1.8;
+  strokeAxon(context, cell.nerve);
+  context.lineWidth = 1.45;
+  context.stroke(cell.terminals);
+
+  context.fillStyle = `rgba(151, 218, 164, ${glow * .55})`;
+  context.fill(cellBody);
+  context.strokeStyle = `rgba(209, 241, 181, ${glow * .85})`;
+  context.stroke(cellBody);
+  context.fillStyle = `rgba(239, 216, 150, ${glow * .83})`;
+  dot(context, -4, 3, 10.5);
+  context.fillStyle = `rgba(251, 243, 192, ${glow * .95})`;
+  dot(context, -5, 1, 3.4);
+
+  for (let segment = 1; segment <= 6; segment++) {
+    const center = segment / 8;
+    const from = along(cell.nerve, center - .04);
+    const to = along(cell.nerve, center + .04);
+    context.beginPath();
+    context.moveTo(from.x, from.y);
+    context.lineTo(to.x, to.y);
+    context.strokeStyle = `rgba(146, 216, 194, ${glow * .45})`;
+    context.lineWidth = 7;
+    context.stroke();
+  }
+  const signal = along(cell.nerve, wave);
+  context.fillStyle = `rgba(249, 236, 171, ${glow})`;
+  dot(context, signal.x, signal.y, 3.8);
+  context.restore();
+}
+
 function paintFrame(seconds) {
   ctx.clearRect(0, 0, 1000, 500);
+  if (!intro.hidden) {
+    ctx.globalAlpha = .15;
+    ctx.drawImage(plate, 0, 0, 1000, 500);
+    ctx.globalAlpha = 1;
+    anatomyCells.forEach(cell => paintAnatomy(ctx, cell, seconds));
+    return;
+  }
+
   ctx.drawImage(plate, 0, 0, 1000, 500);
   ctx.save();
   ctx.clip(outline);
@@ -1057,6 +1322,9 @@ function paintFrame(seconds) {
     if (index % 3 === 0) paintSignal(line, seconds, line.period, line.phase, line.color, .81);
   });
   bridgeAxons.forEach(line => paintSignal(line, seconds, line.period, line.phase, line.color, .94));
+  anatomyCells.forEach((cell, index) => {
+    if (index % 2 === 0) paintAnatomy(ctx, cell, seconds, .39);
+  });
   ctx.restore();
   routeAxons.forEach((line, index) => paintSignal(line, seconds, 4.7, index * .83, '235, 209, 147', 1));
 }
@@ -1076,6 +1344,7 @@ function animate(time) {
 
 function syncMotion() {
   const enabled = shouldMove();
+  document.documentElement.dataset.motion = enabled ? 'playing' : 'paused';
   motion.textContent = enabled ? 'Pozastavit animaci' : 'Spustit animaci';
   if (!enabled || document.hidden) {
     if (frame !== null) cancelAnimationFrame(frame);
