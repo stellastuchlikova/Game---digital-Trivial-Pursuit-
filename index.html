@@ -461,6 +461,18 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
 .settings-dialog::backdrop { background: #080e0bcf; backdrop-filter: blur(7px); }
 .settings-dialog .card { padding: 24px; border: 0; }
 .settings-dialog .entry-actions { margin-top: 15px; }
+.limit-setting { display: grid; gap: 7px; margin: 0 0 15px; }
+.limit-setting select {
+  width: 100%;
+  border: 1px solid #625b47;
+  border-radius: 7px;
+  padding: 9px;
+  background: #101610;
+  color: var(--ink);
+  font: inherit;
+}
+.limit-setting select:focus-visible { outline: 2px solid #e8c986; outline-offset: 3px; }
+.limit-note { font-size: .82rem; margin: 0; }
 @media (min-width: 850px) and (min-height: 610px) {
   main:has(.game-view:not([hidden])) { padding-block: 12px; width: min(1560px, calc(100% - 32px)); }
   .game-view { height: calc(100dvh - 24px); }
@@ -490,7 +502,7 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
   <div class="intro-body">
     <section class="welcome-copy" id="welcome" aria-labelledby="welcome-title">
       <h1 id="welcome-title" tabindex="-1">Synapse</h1>
-      <p>propoj své středoškolské vědomosti</p>
+      <p>„Propoj své středoškolské vědomosti.“</p>
       <div class="entry-actions">
         <button class="primary" id="show-rules" type="button">Jak se hraje</button>
         <button id="skip-intro" type="button">Přeskočit k nastavení</button>
@@ -583,8 +595,19 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
 <dialog class="settings-dialog" id="settings" aria-labelledby="settings-title">
   <form method="dialog" class="card">
     <h2 id="settings-title">Nastavení hry</h2>
+    <div class="limit-setting" id="limit-setting">
+      <label for="match-limit">Délka partie</label>
+      <select id="match-limit" aria-describedby="limit-note">
+        <option value="12">Rychlá partie · 12 bodů</option>
+        <option value="30">Plná partie · 30 bodů</option>
+      </select>
+      <p class="muted limit-note" id="limit-note">Při přepnutí na 12 bodů může partie rovnou skončit, pokud už někdo dosáhl limitu.</p>
+    </div>
     <button id="motion" type="button">Pozastavit animaci</button>
-    <div class="entry-actions"><button class="primary" type="submit">Zpět do hry</button></div>
+    <div class="entry-actions">
+      <button type="submit" value="back">Zpět do hry</button>
+      <button id="apply-limit" class="primary" type="submit" value="apply">Použít délku</button>
+    </div>
   </form>
 </dialog>
 <dialog class="settings-dialog" id="exit-game" aria-labelledby="exit-title">
@@ -603,7 +626,7 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
 
 const areas = [
   {
-    name: 'Chemie', position: [18, 30], color: '#ffc997',
+    name: 'Chemie', position: [28, 25], color: '#ffc997',
     questions: [
       ['Jakou značku má kyslík?', ['K', 'O', 'N', 'C'], 1, 'Kyslík má v periodické tabulce značku O.'],
       ['Který prvek má značku Fe?', ['Fluor', 'Stříbro', 'Železo', 'Vápník'], 2, 'Fe je značka železa a pochází z latinského ferrum.'],
@@ -611,7 +634,7 @@ const areas = [
     ]
   },
   {
-    name: 'Dějepis', position: [46, 22], color: '#ffb9cf',
+    name: 'Dějepis', position: [72, 25], color: '#ffb9cf',
     questions: [
       ['Která starověká civilizace postavila pyramidy v Gíze?', ['Řekové', 'Egypťané', 'Římané', 'Mayové'], 1, 'Pyramidy v Gíze vznikly ve starověkém Egyptě jako královské hrobky.'],
       ['Kdo byl prvním prezidentem Československa?', ['Václav Havel', 'Edvard Beneš', 'Karel IV.', 'Tomáš Garrigue Masaryk'], 3, 'Tomáš Garrigue Masaryk se stal prezidentem po vzniku Československa v roce 1918.'],
@@ -619,7 +642,7 @@ const areas = [
     ]
   },
   {
-    name: 'Fyzika', position: [77, 29], color: '#96e9ff',
+    name: 'Fyzika', position: [77, 50], color: '#96e9ff',
     questions: [
       ['Jak nazýváme sílu, kterou Země přitahuje předměty?', ['Třecí síla', 'Magnetická síla', 'Gravitační síla', 'Vztlaková síla'], 2, 'Gravitační síla přitahuje předměty směrem ke středu Země.'],
       ['Co měří teploměr?', ['Teplotu', 'Tlak', 'Vlhkost', 'Rychlost'], 0, 'V běžném životě měříme teplotu například ve stupních Celsia.'],
@@ -627,7 +650,7 @@ const areas = [
     ]
   },
   {
-    name: 'Sociální vědy', position: [81, 57], color: '#efb9ff',
+    name: 'Sociální vědy', position: [72, 74], color: '#efb9ff',
     questions: [
       ['Kdo v Česku přijímá zákony?', ['Vláda', 'Policie', 'Parlament', 'Ústavní soud'], 2, 'Český Parlament se skládá z Poslanecké sněmovny a Senátu.'],
       ['Jak se nazývá růst celkové cenové hladiny?', ['Inflace', 'Emigrace', 'Privatizace', 'Globalizace'], 0, 'Při inflaci si za stejnou částku v průměru koupíme méně.'],
@@ -635,7 +658,7 @@ const areas = [
     ]
   },
   {
-    name: 'Biologie', position: [52, 59], color: '#a7f3d0',
+    name: 'Biologie', position: [28, 74], color: '#a7f3d0',
     questions: [
       ['Jak se nazývá proces, při kterém rostliny využívají světlo k tvorbě cukrů?', ['Dýchání', 'Kvašení', 'Opylování', 'Fotosyntéza'], 3, 'Při fotosyntéze rostliny využívají světlo, vodu a oxid uhličitý.'],
       ['Který orgán pumpuje krev do těla?', ['Srdce', 'Plíce', 'Játra', 'Žaludek'], 0, 'Srdce pumpuje krev do plic i do zbytku těla.'],
@@ -643,7 +666,7 @@ const areas = [
     ]
   },
   {
-    name: 'Zeměpis', position: [22, 57], color: '#ffe49a',
+    name: 'Zeměpis', position: [23, 50], color: '#ffe49a',
     questions: [
       ['Který oceán je největší?', ['Atlantský', 'Indický', 'Tichý', 'Severní ledový'], 2, 'Tichý oceán je největší oceán podle rozlohy.'],
       ['Co rozděluje Zemi na severní a jižní polokouli?', ['Rovník', 'Nultý poledník', 'Obratník Raka', 'Severní polární kruh'], 0, 'Rovník má zeměpisnou šířku 0°.'],
@@ -652,6 +675,7 @@ const areas = [
   }
 ];
 const questionSeconds = 30;
+const quickLimit = 12;
 
 const byId = id => document.getElementById(id);
 const setup = byId('setup');
@@ -709,7 +733,7 @@ const rules = [
   ['První na limitu vyhrává', 'Vyberte si rychlou partii do 12 bodů nebo plnou partii do 30 bodů. Jakmile někdo dosáhne zvoleného limitu, vyhrává.']
 ];
 let ruleIndex = 0;
-let selectedLimit = 12;
+let selectedLimit = quickLimit;
 
 function showIntroStage(stage) {
   intro.dataset.stage = stage;
@@ -764,7 +788,7 @@ byId('next-rule').addEventListener('click', () => {
 screens.modes.querySelectorAll('.mode-choice').forEach(button => {
   button.addEventListener('click', () => {
     selectedLimit = Number(button.value);
-    byId('selected-mode').textContent = selectedLimit === 12 ? 'Rychlá partie do 12 bodů' : 'Plná partie do 30 bodů';
+    byId('selected-mode').textContent = selectedLimit === quickLimit ? 'Rychlá partie do 12 bodů' : 'Plná partie do 30 bodů';
     showIntroStage('names');
   });
 });
@@ -877,6 +901,9 @@ function openQuestion() {
     buttons[correct].dataset.result = 'correct';
     if (passed) {
       player.score++;
+      if (player.score === quickLimit && game.firstAtQuickLimit === null) {
+        game.firstAtQuickLimit = game.active;
+      }
     } else if (!expired) {
       buttons[selection].dataset.result = 'incorrect';
     }
@@ -955,6 +982,8 @@ document.addEventListener('keydown', event => {
 });
 
 function showResult(winnerIndex) {
+  questionClock?.stop();
+  questionClock = null;
   const [first, second] = game.players;
   game.active = null;
   renderPlayers();
@@ -977,11 +1006,12 @@ byId('names').addEventListener('submit', event => {
     })),
     decks: areas.map(() => ({ remaining: [], last: null })),
     active: 0,
-    limit: selectedLimit
+    limit: selectedLimit,
+    firstAtQuickLimit: null
   };
   intro.hidden = true;
   gameScreen.hidden = false;
-  byId('game-goal').textContent = `První na ${game.limit} bodech vyhrává · 30 sekund na otázku`;
+  renderGoal();
   brain.prepend(canvas);
   resizeNetwork();
   showTurn();
@@ -1010,6 +1040,31 @@ function returnToIntro(stage) {
   resizeNetwork();
 }
 
+function renderGoal() {
+  byId('game-goal').textContent = `První na ${game.limit} bodech vyhrává · 30 sekund na otázku`;
+}
+
+function openSettings() {
+  const matchOver = game.active === null || game.players[game.active].score >= game.limit;
+  byId('limit-setting').hidden = matchOver;
+  byId('apply-limit').hidden = matchOver;
+  byId('match-limit').value = String(game.limit);
+  openGameDialog(settings);
+}
+
+function closeSettings() {
+  if (settings.returnValue === 'apply' && !byId('apply-limit').hidden) {
+    game.limit = Number(byId('match-limit').value);
+    renderGoal();
+    if (game.limit === quickLimit && game.firstAtQuickLimit !== null) {
+      showResult(game.firstAtQuickLimit);
+      return;
+    }
+    renderPlayers();
+  }
+  questionClock?.resume();
+}
+
 function openGameDialog(dialog) {
   questionClock?.pause();
   dialog.returnValue = '';
@@ -1017,9 +1072,9 @@ function openGameDialog(dialog) {
 }
 
 byId('restart').addEventListener('click', () => returnToIntro('modes'));
-byId('open-settings').addEventListener('click', () => openGameDialog(settings));
+byId('open-settings').addEventListener('click', openSettings);
 byId('open-exit').addEventListener('click', () => openGameDialog(exitGame));
-settings.addEventListener('close', () => questionClock?.resume());
+settings.addEventListener('close', closeSettings);
 exitGame.addEventListener('close', () => {
   if (exitGame.returnValue === 'exit') returnToIntro('welcome');
   else questionClock?.resume();
