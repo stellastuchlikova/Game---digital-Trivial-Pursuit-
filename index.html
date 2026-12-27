@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Neuronová mapa</title>
+<title>Synapse · vědomostní hra</title>
 <style>
 :root {
   color-scheme: dark;
@@ -219,14 +219,10 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
 .score-progress::-webkit-progress-bar { background: #394536; }
 .score-progress::-webkit-progress-value { background: #dec295; }
 .score-progress::-moz-progress-bar { background: #dec295; }
-details { margin-top: 15px; color: var(--muted); }
-details p { margin: 7px 0 0; }
-summary { cursor: pointer; }
 [hidden] { display: none !important; }
 @media (max-width: 850px) {
   main { width: min(710px, calc(100% - 32px)); padding-top: 24px; }
   .workspace { grid-template-columns: 1fr; }
-  #setup { grid-row: 1; }
   .field-grid, .answers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 460px) {
@@ -237,13 +233,223 @@ summary { cursor: pointer; }
   .player-score .token { grid-row: 1; }
   .points { grid-column: 1 / -1; grid-row: 3; }
 }
+.intro {
+  position: relative;
+  min-height: min(690px, 85svh);
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: #101914;
+  box-shadow: 0 30px 90px #070d0980;
+}
+.intro-art {
+  position: absolute;
+  inset: 5% -11% 1% 29%;
+  overflow: hidden;
+  pointer-events: none;
+  filter: saturate(1.35);
+  opacity: .8;
+}
+.intro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 68% 50%, #34604b, #182820 43%, #111a15 78%);
+  z-index: -1;
+}
+.intro::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #121b15 1%, #121b15de 23%, #121b1530 78%);
+}
+.intro[data-stage]:not([data-stage="welcome"])::after {
+  background: radial-gradient(ellipse at center, #10181226, #101812d9 88%);
+}
+.intro-body { position: relative; z-index: 1; padding: clamp(24px, 6vw, 82px); width: 100%; }
+.intro-body > section { animation: arrival .48s both; }
+.welcome-copy { max-width: 435px; }
+.welcome-copy h1 { font-size: clamp(4.2rem, 11vw, 10.1rem); color: #f9edd3; }
+.welcome-copy p { margin: 18px 0 24px; color: #d3ddce; font-size: clamp(1.05rem, 2.8vw, 1.35rem); }
+.entry-actions, .tutorial-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.entry-actions .primary, .tutorial-nav .primary { margin: 0; }
+.entry-actions button, .tutorial-nav button { min-height: 44px; }
+.tutorial { max-width: 700px; margin-inline: auto; }
+.neuron-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  min-height: 275px;
+  padding: clamp(35px, 7vw, 78px);
+  margin: 20px 0 24px;
+  border: 1px solid #9db58c;
+  border-radius: 31% 38% 29% 42% / 38% 32% 42% 33%;
+  background: radial-gradient(ellipse at 26% 18%, #344d37, #18271cef 70%);
+  box-shadow: 0 0 55px #a0deb358, inset 0 0 24px #a0deb321;
+}
+.neuron-card::before, .neuron-card::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 17%;
+  height: 24%;
+  top: 40%;
+  border-top: 2px solid #b1db9e;
+  border-bottom: 1px solid #79a88d99;
+  filter: drop-shadow(0 0 5px #a5e5ad);
+  pointer-events: none;
+}
+.neuron-card::before { left: -9%; border-radius: 58% 10% 40% 3%; transform: rotate(23deg); }
+.neuron-card::after { right: -9%; border-radius: 10% 58% 3% 40%; transform: rotate(-24deg); }
+.neuron-card h2 { font-size: clamp(1.6rem, 6vw, 3rem); color: #fff3da; }
+.neuron-card p { margin: 0; max-width: 39ch; color: #f0eee3; }
+.rule-step { margin-bottom: 10px; color: #d5c293; font-size: .79rem; letter-spacing: .1em; }
+.rule-links { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; gap: 9px; }
+.rule-links button {
+  position: relative;
+  min-height: 39px;
+  padding: 4px;
+  border-radius: 50%;
+  width: 39px;
+  justify-self: center;
+  background: #18271e;
+}
+.rule-links button:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  width: clamp(16px, 10vw, 102px);
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, #e1c49a, #597b62);
+  pointer-events: none;
+}
+.rule-links button[aria-current="step"] {
+  border-color: #e4c384;
+  color: #fff4d8;
+  box-shadow: 0 0 18px #e4c38470;
+}
+.tutorial-nav { justify-content: center; }
+.lobby { max-width: 600px; margin-inline: auto; }
+.lobby .card { background: #17231be8; box-shadow: 0 20px 60px #080d09c9; }
+.mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mode-choice {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  min-height: 110px;
+  padding: clamp(12px, 3vw, 23px);
+  border-radius: 12px;
+  background: linear-gradient(148deg, #304637, #19291f);
+  transition: transform .18s, border-color .18s;
+}
+.mode-choice:hover { transform: translateY(-3px); border-color: #e4c384; }
+.mode-choice strong { font-family: Georgia, serif; font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: normal; color: #f1d8a8; }
+.lobby-back { margin-top: 13px; }
+.turn-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.turn-area { margin: 0; color: #dbc995; font-weight: 650; }
+.clock {
+  --time-left: 100%;
+  --clock-color: #b7dbad;
+  display: grid;
+  place-items: center;
+  flex: 0 0 52px;
+  width: 52px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--clock-color) var(--time-left), #394536 0);
+  font-variant-numeric: tabular-nums;
+}
+.clock::before, .clock-label { grid-area: 1 / 1; }
+.clock::before { content: ''; width: 44px; aspect-ratio: 1; border-radius: 50%; background: #151d16; }
+.clock-label { z-index: 1; font-weight: 760; }
+.clock[data-urgent="true"] { --clock-color: #f0a689; }
+#turn:not([hidden]), #finish:not([hidden]) { animation: arrival .34s both; }
+#finish { border-color: #c1a873; background: radial-gradient(ellipse at top, #3e4830, #18231a 77%); }
+#finish h2 { color: #f3d9a1; }
+@keyframes arrival {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 700px) {
+  .intro { min-height: min(680px, 84svh); }
+  .intro-art { inset: 3% -35% 4% -13%; opacity: .58; }
+  .intro::after { background: linear-gradient(90deg, #121b15cd, #121b1559); }
+  .neuron-card { min-height: 245px; border-radius: 20% 27% 24% 26% / 23% 22% 22% 25%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
 </style>
 </head>
 <body>
 <main>
+<section id="intro" class="intro" data-stage="welcome">
+  <div class="intro-art" id="intro-art" aria-hidden="true">
+    <canvas id="network" aria-hidden="true"></canvas>
+  </div>
+  <div class="intro-body">
+    <section class="welcome-copy" id="welcome" aria-labelledby="welcome-title">
+      <h1 id="welcome-title" tabindex="-1">Synapse</h1>
+      <p>Vědomostní souboj pro dva</p>
+      <div class="entry-actions">
+        <button class="primary" id="show-rules" type="button">Jak se hraje</button>
+        <button id="skip-intro" type="button">Přeskočit k nastavení</button>
+      </div>
+    </section>
+
+    <section class="tutorial" id="tutorial" aria-label="Pravidla hry" hidden>
+      <div class="rule-links" id="rule-links" aria-label="Karty pravidel"></div>
+      <article class="neuron-card" id="neuron-card">
+        <div class="rule-step" id="rule-step"></div>
+        <h2 tabindex="-1" id="rule-title"></h2>
+        <p id="rule-copy"></p>
+      </article>
+      <div class="tutorial-nav">
+        <button id="previous-rule" type="button">Zpět</button>
+        <button class="primary" id="next-rule" type="button">Další</button>
+        <button id="skip-rules" type="button">Přeskočit pravidla</button>
+      </div>
+    </section>
+
+    <section class="lobby" id="modes" aria-labelledby="mode-title" hidden>
+      <div class="card">
+        <h2 id="mode-title" tabindex="-1">Vyberte délku partie</h2>
+        <div class="mode-grid">
+          <button class="mode-choice" type="button" value="12"><span>Rychlá partie</span><strong>12 bodů</strong></button>
+          <button class="mode-choice" type="button" value="30"><span>Plná partie</span><strong>30 bodů</strong></button>
+        </div>
+        <button class="lobby-back" id="back-to-rules" type="button">Pravidla hry</button>
+      </div>
+    </section>
+
+    <section class="lobby" id="setup" aria-labelledby="setup-title" hidden>
+      <div class="card">
+        <h2 id="setup-title" tabindex="-1">Kdo hraje?</h2>
+        <p class="muted" id="selected-mode"></p>
+        <form id="names">
+          <div class="field-grid">
+            <label>Hráč 1<input name="first" placeholder="Hráč 1" maxlength="24" autocomplete="off"></label>
+            <label>Hráč 2<input name="second" placeholder="Hráč 2" maxlength="24" autocomplete="off"></label>
+          </div>
+          <div class="entry-actions lobby-back">
+            <button type="button" id="change-mode">Změnit délku</button>
+            <button class="primary" type="submit">Začít partii</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</section>
+<div id="game-screen" hidden>
 <header>
-  <h1>Neuronová mapa</h1>
-  <p>Vědomostní hra pro dva. Vyhrává ten, kdo jako první získá 30 bodů.</p>
+  <h1>Synapse</h1>
+  <p id="game-goal"></p>
 </header>
 
 <section class="positions" id="positions" aria-label="Skóre a postup hráčů" aria-live="polite" hidden></section>
@@ -254,27 +460,16 @@ summary { cursor: pointer; }
     <button class="motion" id="motion" type="button">Pozastavit animaci</button>
   </div>
   <div class="brain">
-    <canvas aria-hidden="true"></canvas>
     <ol id="route" aria-label="Pořadí oblastí v okruhu"></ol>
   </div>
   <p class="status map-turn" id="status" aria-live="polite" hidden></p>
 </section>
 
-<section class="card" id="setup">
-  <h2 tabindex="-1">Připravit partii</h2>
-  <form id="names">
-    <div class="field-grid">
-      <label>Hráč 1<input name="first" placeholder="Hráč 1" maxlength="24" autocomplete="off"></label>
-      <label>Hráč 2<input name="second" placeholder="Hráč 2" maxlength="24" autocomplete="off"></label>
-    </div>
-    <button class="primary" type="submit">Začít hru</button>
-  </form>
-  <details><summary>Pravidla hry</summary>
-    <p>Ve svém tahu otevři otázku ve zvýrazněné oblasti. Správná odpověď je za jeden bod. Po každé odpovědi se posuneš dál. Po zeměpisu začíná další okruh chemií. Jakmile někdo získá 30 bodů, vyhrává.</p>
-  </details>
-</section>
-
 <section class="card" id="turn" hidden>
+  <div class="turn-tools">
+    <p class="turn-area" id="turn-area"></p>
+    <div class="clock" id="clock" role="timer" aria-label="Zbývající čas" aria-live="off"><span class="clock-label" id="clock-label"></span></div>
+  </div>
   <h2 id="prompt" tabindex="-1"></h2>
   <div class="answers" id="answers"></div>
   <p class="feedback" id="feedback" tabindex="-1" hidden></p>
@@ -286,6 +481,7 @@ summary { cursor: pointer; }
   <p id="result-detail" class="muted"></p>
   <button class="primary" id="restart" type="button">Nová partie</button>
 </section>
+</div>
 </div>
 </main>
 <script>
@@ -341,7 +537,7 @@ const areas = [
     ]
   }
 ];
-const winningScore = 30;
+const questionSeconds = 30;
 
 const byId = id => document.getElementById(id);
 const setup = byId('setup');
@@ -378,6 +574,81 @@ const nodes = areas.map(({ name, position: [x, y], color }, index) => {
   return { button, tokens };
 });
 let game = null;
+
+const intro = byId('intro');
+const gameScreen = byId('game-screen');
+const screens = {
+  welcome: byId('welcome'),
+  rules: byId('tutorial'),
+  modes: byId('modes'),
+  names: setup
+};
+const rules = [
+  ['Dva hráči, jeden okruh', 'Hrajete ve dvou a střídáte se po jedné otázce. Na mapě vidíte, kdo je na tahu a kde oba stojíte.'],
+  ['Odpověz do 30 sekund', 'Klikni na zvýrazněnou oblast. Od chvíle, kdy se otázka otevře, máš 30 sekund na výběr jedné ze čtyř odpovědí. Po vypršení času tah končí bez bodu.'],
+  ['Sbírej body a pokračuj', 'Správná odpověď je za 1 bod. Po každé odpovědi i po vypršení času se posuneš do dalšího oboru. Po zeměpisu se vrátíš na chemii.'],
+  ['První na limitu vyhrává', 'Vyberte si rychlou partii do 12 bodů nebo plnou partii do 30 bodů. Jakmile někdo dosáhne zvoleného limitu, vyhrává.']
+];
+let ruleIndex = 0;
+let selectedLimit = 12;
+
+function showIntroStage(stage) {
+  intro.dataset.stage = stage;
+  Object.entries(screens).forEach(([name, screen]) => { screen.hidden = name !== stage; });
+  if (stage !== 'rules') screens[stage].querySelector('h1, h2').focus();
+}
+
+const ruleButtons = rules.map(([title], index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = String(index + 1);
+  button.setAttribute('aria-label', title);
+  button.addEventListener('click', () => showRule(index));
+  byId('rule-links').append(button);
+  return button;
+});
+
+function showRule(index) {
+  ruleIndex = index;
+  showIntroStage('rules');
+  const [title, description] = rules[index];
+  byId('rule-step').textContent = `Pravidlo ${index + 1} ze ${rules.length}`;
+  byId('rule-title').textContent = title;
+  byId('rule-copy').textContent = description;
+  ruleButtons.forEach((button, buttonIndex) => {
+    if (buttonIndex === index) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+  });
+  byId('next-rule').textContent = index === rules.length - 1 ? 'Vybrat délku partie' : 'Další';
+  if (!reducedMotion.matches) {
+    byId('neuron-card').animate([
+      { opacity: .48, transform: 'translateX(10px) scale(.99)' },
+      { opacity: 1, transform: 'translateX(0) scale(1)' }
+    ], { duration: 330, easing: 'ease-out' });
+  }
+  byId('rule-title').focus();
+}
+
+byId('show-rules').addEventListener('click', () => showRule(0));
+byId('back-to-rules').addEventListener('click', () => showRule(0));
+byId('skip-intro').addEventListener('click', () => showIntroStage('modes'));
+byId('skip-rules').addEventListener('click', () => showIntroStage('modes'));
+byId('change-mode').addEventListener('click', () => showIntroStage('modes'));
+byId('previous-rule').addEventListener('click', () => {
+  if (ruleIndex === 0) showIntroStage('welcome');
+  else showRule(ruleIndex - 1);
+});
+byId('next-rule').addEventListener('click', () => {
+  if (ruleIndex === rules.length - 1) showIntroStage('modes');
+  else showRule(ruleIndex + 1);
+});
+screens.modes.querySelectorAll('.mode-choice').forEach(button => {
+  button.addEventListener('click', () => {
+    selectedLimit = Number(button.value);
+    byId('selected-mode').textContent = selectedLimit === 12 ? 'Rychlá partie do 12 bodů' : 'Plná partie do 30 bodů';
+    showIntroStage('names');
+  });
+});
 
 function shuffle(items) {
   const shuffled = [...items];
@@ -417,11 +688,11 @@ function renderPlayers() {
     area.textContent = areas[player.position].name;
     const points = document.createElement('span');
     points.className = 'points';
-    points.textContent = `${player.score} / ${winningScore} b.`;
-    points.setAttribute('aria-label', `${player.score} bodů ze ${winningScore}`);
+    points.textContent = `${player.score} / ${game.limit} b.`;
+    points.setAttribute('aria-label', `${player.score} bodů ze ${game.limit}`);
     const progress = document.createElement('progress');
     progress.className = 'score-progress';
-    progress.max = winningScore;
+    progress.max = game.limit;
     progress.value = player.score;
     progress.setAttribute('aria-label', `Body hráče ${playerName(player, index)}`);
     card.append(marker(index), name, area, points, progress);
@@ -468,6 +739,46 @@ function openQuestion(event) {
   next.hidden = true;
   byId('prompt').textContent = prompt;
   answerList.replaceChildren();
+  byId('turn-area').textContent = areas[player.position].name;
+  const clock = byId('clock');
+  const clockLabel = byId('clock-label');
+  const deadline = performance.now() + questionSeconds * 1000;
+  let answered = false;
+
+  function settle(selection) {
+    if (answered) return;
+    answered = true;
+    clearInterval(ticker);
+    const expired = performance.now() >= deadline;
+    const passed = !expired && selection === correct;
+    buttons.forEach(button => { button.disabled = true; });
+    buttons[correct].dataset.result = 'correct';
+    if (passed) {
+      player.score++;
+    } else if (!expired) {
+      buttons[selection].dataset.result = 'incorrect';
+    }
+    player.position = (player.position + 1) % areas.length;
+    renderPlayers();
+
+    if (expired) updateClock(0);
+    const message = expired
+      ? `Čas vypršel. Správná odpověď je ${options[correct]}.`
+      : passed ? 'Správně, +1 bod.' : `Bez bodu. Správná odpověď je ${options[correct]}.`;
+    feedback.textContent = `${message} ${explanation}`;
+    feedback.hidden = false;
+    next.textContent = player.score === game.limit ? 'Zobrazit výsledek' : 'Další tah';
+    next.hidden = false;
+    feedback.focus();
+  }
+
+  function updateClock(remaining) {
+    const secondsLeft = Math.ceil(remaining / 1000);
+    clockLabel.textContent = `${secondsLeft} s`;
+    clock.style.setProperty('--time-left', `${remaining / (questionSeconds * 10)}%`);
+    clock.dataset.urgent = String(secondsLeft <= 8);
+  }
+
   const buttons = options.map((option, index) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -475,30 +786,16 @@ function openQuestion(event) {
     const letter = document.createElement('b');
     letter.textContent = 'ABCD'[index];
     button.append(letter, document.createTextNode(option));
-    button.onclick = () => {
-      buttons.forEach(item => { item.disabled = true; });
-      buttons[correct].dataset.result = 'correct';
-      const passed = index === correct;
-      if (passed) {
-        player.score++;
-      } else {
-        button.dataset.result = 'incorrect';
-      }
-      player.position = (player.position + 1) % areas.length;
-      renderPlayers();
-
-      const message = passed
-        ? 'Správně, +1 bod.'
-        : `Bez bodu. Správná odpověď je ${options[correct]}.`;
-      feedback.textContent = `${message} ${explanation}`;
-      feedback.hidden = false;
-      next.textContent = player.score === winningScore ? 'Zobrazit výsledek' : 'Další tah';
-      next.hidden = false;
-      feedback.focus();
-    };
+    button.onclick = () => settle(index);
     return button;
   });
   answerList.append(...buttons);
+  updateClock(questionSeconds * 1000);
+  const ticker = setInterval(() => {
+    const remaining = deadline - performance.now();
+    if (remaining <= 0) settle(null);
+    else updateClock(remaining);
+  }, 100);
   byId('prompt').focus();
 }
 
@@ -524,14 +821,19 @@ byId('names').addEventListener('submit', event => {
       score: 0
     })),
     decks: areas.map(() => ({ remaining: [], last: null })),
-    active: 0
+    active: 0,
+    limit: selectedLimit
   };
-  setup.hidden = true;
+  intro.hidden = true;
+  gameScreen.hidden = false;
+  byId('game-goal').textContent = `První na ${game.limit} bodech vyhrává · 30 sekund na otázku`;
+  brain.prepend(canvas);
+  resizeNetwork();
   showTurn();
 });
 
 next.addEventListener('click', () => {
-  if (game.players[game.active].score === winningScore) {
+  if (game.players[game.active].score === game.limit) {
     showResult(game.active);
     return;
   }
@@ -542,13 +844,16 @@ next.addEventListener('click', () => {
 byId('restart').addEventListener('click', () => {
   game = null;
   finish.hidden = true;
-  setup.hidden = false;
+  gameScreen.hidden = true;
+  intro.hidden = false;
   renderPlayers();
-  setup.querySelector('h2').focus();
+  byId('intro-art').append(canvas);
+  showIntroStage('modes');
+  resizeNetwork();
 });
 
 const brain = document.querySelector('.brain');
-const canvas = brain.querySelector('canvas');
+const canvas = byId('network');
 const ctx = canvas.getContext('2d');
 const plate = document.createElement('canvas');
 const background = plate.getContext('2d');
@@ -782,7 +1087,7 @@ function syncMotion() {
 }
 
 function resizeNetwork() {
-  const { width, height } = brain.getBoundingClientRect();
+  const { width, height } = canvas.parentElement.getBoundingClientRect();
   const scale = Math.min(window.devicePixelRatio || 1, 2);
   plate.width = canvas.width = Math.max(1, Math.round(width * scale));
   plate.height = canvas.height = Math.max(1, Math.round(height * scale));
@@ -799,7 +1104,9 @@ motion.addEventListener('click', () => {
 });
 reducedMotion.addEventListener('change', syncMotion);
 document.addEventListener('visibilitychange', syncMotion);
-new ResizeObserver(resizeNetwork).observe(brain);
+const networkSize = new ResizeObserver(resizeNetwork);
+networkSize.observe(brain);
+networkSize.observe(byId('intro-art'));
 syncMotion();
 </script>
 </body>
