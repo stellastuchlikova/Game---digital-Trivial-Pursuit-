@@ -76,8 +76,8 @@ header p { margin: 11px 0 0; }
   mask-image: radial-gradient(ellipse, black, transparent 88%);
 }
 canvas { position: absolute; width: 100%; height: 100%; inset: 0; pointer-events: none; }
-ol { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; }
-li {
+.brain ul { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; }
+.brain li {
   position: absolute;
   left: var(--x);
   top: var(--y);
@@ -111,19 +111,23 @@ li {
 .node[data-first="true"] { --first-halo: #a7e9bc66; border-color: var(--mint); }
 .node[data-second="true"] { --second-halo: #efd59c65; border-color: var(--violet); }
 .node[data-first="true"][data-second="true"] { border-color: #e4e6b9; }
-.node:disabled { cursor: default; opacity: 1; }
-.node:not(:disabled) {
-  color: #fff1d2;
-  outline: 1px dashed #e8c986;
-  outline-offset: 4px;
+.node::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--node-color);
+  box-shadow: 0 0 9px var(--node-color);
 }
-.node:not(:disabled):hover { filter: brightness(1.3); }
-.node:focus-visible { outline: 2px solid #e8c986; outline-offset: 4px; }
-.node-number {
-  color: var(--node-color);
-  font-size: .69rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .12em;
+.node[data-draw="preview"] {
+  outline: 1px solid var(--node-color);
+  outline-offset: 3px;
+  filter: brightness(1.48);
+}
+.node[data-draw="selected"] {
+  outline: 2px solid #f5d894;
+  outline-offset: 4px;
+  filter: brightness(1.28);
 }
 .tokens {
   position: absolute;
@@ -573,14 +577,14 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
   <div class="workspace">
     <section class="map" aria-labelledby="map-title">
       <div class="map-heading"><h2 id="map-title">Mapa mozku</h2></div>
-      <div class="brain"><ol id="route" aria-label="Pořadí oblastí v okruhu"></ol></div>
+      <div class="brain"><ul id="route" aria-label="Vědomostní oblasti"></ul></div>
     </section>
     <aside class="game-sidebar" aria-label="Skóre a aktuální tah">
       <section class="positions" id="positions" aria-label="Skóre a postup hráčů" aria-live="polite" hidden></section>
       <div class="game-panel">
         <section class="card waiting" id="waiting">
           <p class="status" id="status" aria-live="polite"></p>
-          <button class="primary" id="open-question" type="button">Otevřít otázku</button>
+          <button class="primary" id="draw-area" type="button">Hrát</button>
         </section>
 <section class="card" id="turn" hidden>
   <div class="turn-tools">
@@ -698,34 +702,27 @@ const positions = byId('positions');
 const status = byId('status');
 const route = byId('route');
 const waiting = byId('waiting');
-const openButton = byId('open-question');
+const playButton = byId('draw-area');
 const settings = byId('settings');
 const exitGame = byId('exit-game');
-let questionClock = null;
-const nodes = areas.map(({ name, position: [x, y], color }, index) => {
+let turnClock = null;
+const nodes = areas.map(({ name, position: [x, y], color }) => {
   const item = document.createElement('li');
   item.style.setProperty('--x', x + '%');
   item.style.setProperty('--y', y + '%');
   item.style.setProperty('--node-color', color);
 
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'node';
-  button.dataset.side = x < 50 ? 'left' : 'right';
-  button.disabled = true;
-  const number = document.createElement('span');
-  number.className = 'node-number';
-  number.setAttribute('aria-hidden', 'true');
-  number.textContent = String(index + 1).padStart(2, '0');
-  button.append(number, document.createTextNode(name));
-  button.addEventListener('click', openQuestion);
+  const label = document.createElement('span');
+  label.className = 'node';
+  label.dataset.side = x < 50 ? 'left' : 'right';
+  label.textContent = name;
 
   const tokens = document.createElement('span');
   tokens.className = 'tokens';
   tokens.setAttribute('aria-hidden', 'true');
-  item.append(button, tokens);
+  item.append(label, tokens);
   route.append(item);
-  return { button, tokens };
+  return { item, label, tokens };
 });
 let game = null;
 
@@ -738,9 +735,9 @@ const screens = {
   names: setup
 };
 const rules = [
-  ['Dva hráči, jeden okruh', 'Hrajete ve dvou a střídáte se po jedné otázce. Na mapě vidíte, kdo je na tahu a kde oba stojíte.'],
-  ['Odpověz do 30 sekund', 'Klikni na zvýrazněnou oblast. Od chvíle, kdy se otázka otevře, máš 30 sekund na výběr jedné ze čtyř odpovědí. Po vypršení času tah končí bez bodu.'],
-  ['Sbírej body a pokračuj', 'Správná odpověď je za 1 bod. Po každé odpovědi i po vypršení času se posuneš do dalšího oboru. Po zeměpisu se vrátíš na chemii.'],
+  ['Dva hráči, šest oblastí', 'Hrajete ve dvou a střídáte se po jedné otázce. Ve svém tahu stiskni Hrát. Mapa vylosuje jednu ze šesti oblastí a otevře otázku.'],
+  ['Odpověz do 30 sekund', 'Jakmile se otázka otevře, máš 30 sekund na výběr jedné ze čtyř odpovědí. Po vypršení času tah končí bez bodu.'],
+  ['Sbírej body a pokračuj', 'Správná odpověď je za 1 bod a rozsvítí oblast v barvě hráče. Po odpovědi nebo po vypršení času předej tah druhému hráči. Ten si oblast vylosuje znovu.'],
   ['První na limitu vyhrává', 'Vyberte si rychlou partii do 12 bodů nebo plnou partii do 30 bodů. Jakmile někdo dosáhne zvoleného limitu, vyhrává.']
 ];
 let ruleIndex = 0;
@@ -823,16 +820,16 @@ function marker(index) {
 }
 
 function renderPlayers() {
-  nodes.forEach(({ button, tokens }, index) => {
+  nodes.forEach(({ item, label, tokens }, index) => {
     tokens.replaceChildren();
     const firstSolved = game?.players[0].solved.has(index) ?? false;
     const secondSolved = game?.players[1].solved.has(index) ?? false;
-    button.dataset.first = String(firstSolved);
-    button.dataset.second = String(secondSolved);
+    label.dataset.first = String(firstSolved);
+    label.dataset.second = String(secondSolved);
     const solvedBy = game?.players.flatMap((player, playerIndex) =>
       player.solved.has(index) ? [playerName(player, playerIndex)] : []
     ) ?? [];
-    button.setAttribute('aria-description', solvedBy.length
+    item.setAttribute('aria-description', solvedBy.length
       ? `Správně odpověděli hráči: ${solvedBy.join(', ')}.`
       : 'Zatím bez správné odpovědi.');
   });
@@ -841,7 +838,7 @@ function renderPlayers() {
   if (!game) return;
 
   game.players.forEach((player, index) => {
-    nodes[player.position].tokens.append(marker(index));
+    if (player.position !== null) nodes[player.position].tokens.append(marker(index));
 
     const card = document.createElement('div');
     card.className = 'player-score';
@@ -851,7 +848,7 @@ function renderPlayers() {
     name.textContent = playerName(player, index);
     const area = document.createElement('span');
     area.className = 'player-area';
-    area.textContent = areas[player.position].name;
+    area.textContent = areas[player.position]?.name ?? 'Čeká na první los';
     const points = document.createElement('span');
     points.className = 'points';
     points.textContent = `${player.score} / ${game.limit} b.`;
@@ -870,14 +867,73 @@ function playerName(player, index) {
   return player.name || `Hráč ${index + 1}`;
 }
 
+function highlightArea(position, kind) {
+  nodes.forEach(({ label }, index) => {
+    if (index === position) label.dataset.draw = kind;
+    else delete label.dataset.draw;
+  });
+}
+
 function showTurn() {
   const player = game.players[game.active];
   turn.hidden = true;
   waiting.hidden = false;
-  status.textContent = `Na tahu je ${playerName(player, game.active)} · ${areas[player.position].name}`;
-  nodes.forEach(({ button }, index) => { button.disabled = index !== player.position; });
+  status.textContent = `Na tahu je ${playerName(player, game.active)}`;
+  playButton.disabled = false;
+  playButton.textContent = 'Hrát';
+  highlightArea(null);
   renderPlayers();
-  openButton.focus();
+  playButton.focus();
+}
+
+function drawArea() {
+  if (playButton.disabled || waiting.hidden) return;
+  const player = game.players[game.active];
+  const selected = Math.floor(Math.random() * areas.length);
+  const previews = shouldMove() ? shuffle(areas.map((_, index) => index).filter(index => index !== selected)) : [];
+  const path = previews.length ? [...previews, ...previews.slice(0, 3)] : [];
+  const delays = [110, 125, 150, 175, 205, 250, 320, 420, 540];
+
+  playButton.disabled = true;
+  playButton.textContent = 'Losuji oblast…';
+  status.textContent = `Losuje se oblast pro ${playerName(player, game.active)}.`;
+  let step = 0;
+  let timeout = null;
+  let remaining = 0;
+  let deadline = 0;
+  const drawClock = {
+    pause() {
+      clearTimeout(timeout);
+      remaining = Math.max(0, deadline - performance.now());
+    },
+    resume() {
+      deadline = performance.now() + remaining;
+      timeout = setTimeout(advance, remaining);
+    },
+    stop() {
+      clearTimeout(timeout);
+    }
+  };
+
+  function advance() {
+    if (step < path.length) {
+      highlightArea(path[step], 'preview');
+      remaining = delays[step++];
+      drawClock.resume();
+      return;
+    }
+    player.position = selected;
+    highlightArea(selected, 'selected');
+    renderPlayers();
+    openQuestion();
+  }
+
+  turnClock = drawClock;
+  if (path.length) advance();
+  else {
+    remaining = 320;
+    drawClock.resume();
+  }
 }
 
 function drawQuestion(position) {
@@ -894,9 +950,7 @@ function drawQuestion(position) {
 
 function openQuestion() {
   const player = game.players[game.active];
-  const activeNode = nodes[player.position].button;
-  if (activeNode.disabled) return;
-  activeNode.disabled = true;
+  const activeNode = nodes[player.position].label;
 
   const [prompt, options, correct, explanation] = drawQuestion(player.position);
   waiting.hidden = true;
@@ -917,7 +971,7 @@ function openQuestion() {
     if (answered) return;
     answered = true;
     clearInterval(ticker);
-    questionClock = null;
+    turnClock = null;
     const expired = performance.now() >= deadline;
     const passed = !expired && selection === correct;
     buttons.forEach(button => { button.disabled = true; });
@@ -931,7 +985,6 @@ function openQuestion() {
     } else if (!expired) {
       buttons[selection].dataset.result = 'incorrect';
     }
-    player.position = (player.position + 1) % areas.length;
     renderPlayers();
     if (passed && shouldMove()) {
       activeNode.animate([
@@ -976,7 +1029,7 @@ function openQuestion() {
     else updateClock(remaining);
   }
 
-  questionClock = {
+  turnClock = {
     pause() {
       tick();
       clearInterval(ticker);
@@ -991,11 +1044,11 @@ function openQuestion() {
     }
   };
   updateClock(remaining);
-  questionClock.resume();
+  turnClock.resume();
   byId('prompt').focus();
 }
 
-openButton.addEventListener('click', openQuestion);
+playButton.addEventListener('click', drawArea);
 document.addEventListener('keydown', event => {
   if (turn.hidden || settings.open || exitGame.open || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'Enter' && event.target === feedback && !next.hidden) {
@@ -1013,13 +1066,14 @@ document.addEventListener('keydown', event => {
 });
 
 function showResult(winnerIndex) {
-  questionClock?.stop();
-  questionClock = null;
+  turnClock?.stop();
+  turnClock = null;
   const [first, second] = game.players;
   game.active = null;
   renderPlayers();
   turn.hidden = true;
   finish.hidden = false;
+  if (!waiting.hidden) highlightArea(null);
   waiting.hidden = true;
   byId('result').textContent = `Vyhrává ${playerName(game.players[winnerIndex], winnerIndex)}`;
   byId('result-detail').textContent = `${playerName(first, 0)} ${first.score} : ${second.score} ${playerName(second, 1)}`;
@@ -1032,7 +1086,7 @@ byId('names').addEventListener('submit', event => {
   game = {
     players: ['first', 'second'].map(key => ({
       name: names.get(key).trim(),
-      position: 0,
+      position: null,
       score: 0,
       solved: new Set()
     })),
@@ -1059,8 +1113,8 @@ next.addEventListener('click', () => {
 });
 
 function returnToIntro(stage) {
-  questionClock?.stop();
-  questionClock = null;
+  turnClock?.stop();
+  turnClock = null;
   game = null;
   turn.hidden = true;
   finish.hidden = true;
@@ -1094,11 +1148,11 @@ function closeSettings() {
     }
     renderPlayers();
   }
-  questionClock?.resume();
+  turnClock?.resume();
 }
 
 function openGameDialog(dialog) {
-  questionClock?.pause();
+  turnClock?.pause();
   dialog.returnValue = '';
   dialog.showModal();
 }
@@ -1109,7 +1163,7 @@ byId('open-exit').addEventListener('click', () => openGameDialog(exitGame));
 settings.addEventListener('close', closeSettings);
 exitGame.addEventListener('close', () => {
   if (exitGame.returnValue === 'exit') returnToIntro('welcome');
-  else questionClock?.resume();
+  else turnClock?.resume();
 });
 
 const brain = document.querySelector('.brain');
@@ -1199,9 +1253,6 @@ neurons.forEach((neuron, index) => {
 });
 
 const stations = areas.map(({ position: [x, y] }) => ({ x: x * 10, y: y * 5 }));
-const routeAxons = stations.map((station, index) =>
-  axon(station, stations[(index + 1) % stations.length], index % 2 ? 31 : -25)
-);
 const bridgeAxons = [ [13, 30], [27, 38], [49, 30], [67, 82], [69, 84] ].map(([first, second], index) => ({
   ...axon(neurons[first], neurons[second], index % 2 ? 72 : -72),
   phase: 1.15 * index,
@@ -1278,18 +1329,6 @@ function paintPlate() {
     dot(background, neuron.x, neuron.y, neuron.size);
   }
   background.restore();
-
-  for (const line of routeAxons) {
-    background.strokeStyle = '#070c09c7';
-    background.lineWidth = 5.5;
-    strokeAxon(background, line);
-    background.strokeStyle = '#c0a76e90';
-    background.lineWidth = 1.65;
-    strokeAxon(background, line);
-    const middle = along(line, .5);
-    background.fillStyle = '#dbc391';
-    dot(background, middle.x, middle.y, 3);
-  }
 
   background.save();
   background.clip(outline);
@@ -1447,7 +1486,6 @@ function paintFrame(seconds) {
     if (index % 2 === 0) paintAnatomy(ctx, cell, seconds, .39);
   });
   ctx.restore();
-  routeAxons.forEach((line, index) => paintSignal(line, seconds, 4.7, index * .83, '235, 209, 147', 1));
 }
 
 let frame = null;
