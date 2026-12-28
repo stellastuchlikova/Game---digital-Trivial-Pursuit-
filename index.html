@@ -84,31 +84,41 @@ li {
   transform: translate(-50%, -50%);
 }
 .node {
+  --first-halo: transparent;
+  --second-halo: transparent;
   position: relative;
   display: grid;
   place-items: center;
-  gap: 4px;
-  width: clamp(74px, 11vw, 139px);
-  min-height: 49px;
-  padding: 5px 4px 6px;
-  border: 1px solid #7f795f;
-  border-radius: 38px;
-  background: linear-gradient(150deg, #202c24, #121b17 78%);
-  box-shadow: 0 6px 20px #080d0ac9, inset 0 0 0 2px #e4d7aa0e;
+  gap: 3px;
+  min-height: 54px;
+  padding: 6px 6px 7px;
+  border: 1px solid #879278;
+  border-radius: 40% 24% 40% 25% / 49% 38% 58% 39%;
+  background:
+    radial-gradient(ellipse at 22% 31%, var(--first-halo), transparent 67%),
+    radial-gradient(ellipse at 75% 65%, var(--second-halo), transparent 72%),
+    linear-gradient(148deg, #25382c, #131e17 83%);
+  box-shadow: -8px -2px 21px var(--first-halo), 8px 3px 21px var(--second-halo),
+    0 5px 16px #080d0ac9, inset 0 0 0 2px #e4d7aa0e;
   color: var(--ink);
   text-align: center;
   line-height: 1.12;
   font-size: clamp(.72rem, 1.6vw, .96rem);
   font-weight: 670;
+  transition: box-shadow .25s, border-color .25s, filter .2s;
 }
+.node[data-side="right"] { border-radius: 24% 40% 25% 40% / 38% 49% 39% 58%; }
+.node[data-first="true"] { --first-halo: #a7e9bc66; border-color: var(--mint); }
+.node[data-second="true"] { --second-halo: #efd59c65; border-color: var(--violet); }
+.node[data-first="true"][data-second="true"] { border-color: #e4e6b9; }
 .node:disabled { cursor: default; opacity: 1; }
 .node:not(:disabled) {
   color: #fff1d2;
-  border-color: #e4c384;
-  background: linear-gradient(140deg, #3c3825, #262f22 85%);
-  box-shadow: 0 0 0 3px #d4b37745, 0 0 27px #e4c38467, 0 5px 18px #0e120e;
+  outline: 1px dashed #e8c986;
+  outline-offset: 4px;
 }
-.node:not(:disabled):hover { background: #4a432c; }
+.node:not(:disabled):hover { filter: brightness(1.3); }
+.node:focus-visible { outline: 2px solid #e8c986; outline-offset: 4px; }
 .node-number {
   color: var(--node-color);
   font-size: .69rem;
@@ -626,7 +636,7 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
 
 const areas = [
   {
-    name: 'Chemie', position: [28, 25], color: '#ffc997',
+    name: 'Chemie', position: [34, 24], color: '#ffc997',
     questions: [
       ['Jakou značku má kyslík?', ['K', 'O', 'N', 'C'], 1, 'Kyslík má v periodické tabulce značku O.'],
       ['Který prvek má značku Fe?', ['Fluor', 'Stříbro', 'Železo', 'Vápník'], 2, 'Fe je značka železa a pochází z latinského ferrum.'],
@@ -634,7 +644,7 @@ const areas = [
     ]
   },
   {
-    name: 'Dějepis', position: [72, 25], color: '#ffb9cf',
+    name: 'Dějepis', position: [66, 24], color: '#ffb9cf',
     questions: [
       ['Která starověká civilizace postavila pyramidy v Gíze?', ['Řekové', 'Egypťané', 'Římané', 'Mayové'], 1, 'Pyramidy v Gíze vznikly ve starověkém Egyptě jako královské hrobky.'],
       ['Kdo byl prvním prezidentem Československa?', ['Václav Havel', 'Edvard Beneš', 'Karel IV.', 'Tomáš Garrigue Masaryk'], 3, 'Tomáš Garrigue Masaryk se stal prezidentem po vzniku Československa v roce 1918.'],
@@ -642,7 +652,7 @@ const areas = [
     ]
   },
   {
-    name: 'Fyzika', position: [77, 50], color: '#96e9ff',
+    name: 'Fyzika', position: [79, 49], color: '#96e9ff',
     questions: [
       ['Jak nazýváme sílu, kterou Země přitahuje předměty?', ['Třecí síla', 'Magnetická síla', 'Gravitační síla', 'Vztlaková síla'], 2, 'Gravitační síla přitahuje předměty směrem ke středu Země.'],
       ['Co měří teploměr?', ['Teplotu', 'Tlak', 'Vlhkost', 'Rychlost'], 0, 'V běžném životě měříme teplotu například ve stupních Celsia.'],
@@ -650,7 +660,7 @@ const areas = [
     ]
   },
   {
-    name: 'Sociální vědy', position: [72, 74], color: '#efb9ff',
+    name: 'Sociální vědy', position: [66, 75], color: '#efb9ff',
     questions: [
       ['Kdo v Česku přijímá zákony?', ['Vláda', 'Policie', 'Parlament', 'Ústavní soud'], 2, 'Český Parlament se skládá z Poslanecké sněmovny a Senátu.'],
       ['Jak se nazývá růst celkové cenové hladiny?', ['Inflace', 'Emigrace', 'Privatizace', 'Globalizace'], 0, 'Při inflaci si za stejnou částku v průměru koupíme méně.'],
@@ -658,7 +668,7 @@ const areas = [
     ]
   },
   {
-    name: 'Biologie', position: [28, 74], color: '#a7f3d0',
+    name: 'Biologie', position: [34, 75], color: '#a7f3d0',
     questions: [
       ['Jak se nazývá proces, při kterém rostliny využívají světlo k tvorbě cukrů?', ['Dýchání', 'Kvašení', 'Opylování', 'Fotosyntéza'], 3, 'Při fotosyntéze rostliny využívají světlo, vodu a oxid uhličitý.'],
       ['Který orgán pumpuje krev do těla?', ['Srdce', 'Plíce', 'Játra', 'Žaludek'], 0, 'Srdce pumpuje krev do plic i do zbytku těla.'],
@@ -666,7 +676,7 @@ const areas = [
     ]
   },
   {
-    name: 'Zeměpis', position: [23, 50], color: '#ffe49a',
+    name: 'Zeměpis', position: [21, 49], color: '#ffe49a',
     questions: [
       ['Který oceán je největší?', ['Atlantský', 'Indický', 'Tichý', 'Severní ledový'], 2, 'Tichý oceán je největší oceán podle rozlohy.'],
       ['Co rozděluje Zemi na severní a jižní polokouli?', ['Rovník', 'Nultý poledník', 'Obratník Raka', 'Severní polární kruh'], 0, 'Rovník má zeměpisnou šířku 0°.'],
@@ -701,6 +711,7 @@ const nodes = areas.map(({ name, position: [x, y], color }, index) => {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'node';
+  button.dataset.side = x < 50 ? 'left' : 'right';
   button.disabled = true;
   const number = document.createElement('span');
   number.className = 'node-number';
@@ -812,7 +823,19 @@ function marker(index) {
 }
 
 function renderPlayers() {
-  nodes.forEach(({ tokens }) => tokens.replaceChildren());
+  nodes.forEach(({ button, tokens }, index) => {
+    tokens.replaceChildren();
+    const firstSolved = game?.players[0].solved.has(index) ?? false;
+    const secondSolved = game?.players[1].solved.has(index) ?? false;
+    button.dataset.first = String(firstSolved);
+    button.dataset.second = String(secondSolved);
+    const solvedBy = game?.players.flatMap((player, playerIndex) =>
+      player.solved.has(index) ? [playerName(player, playerIndex)] : []
+    ) ?? [];
+    button.setAttribute('aria-description', solvedBy.length
+      ? `Správně odpověděli hráči: ${solvedBy.join(', ')}.`
+      : 'Zatím bez správné odpovědi.');
+  });
   positions.replaceChildren();
   positions.hidden = game === null;
   if (!game) return;
@@ -901,6 +924,7 @@ function openQuestion() {
     buttons[correct].dataset.result = 'correct';
     if (passed) {
       player.score++;
+      player.solved.add(player.position);
       if (player.score === quickLimit && game.firstAtQuickLimit === null) {
         game.firstAtQuickLimit = game.active;
       }
@@ -909,6 +933,13 @@ function openQuestion() {
     }
     player.position = (player.position + 1) % areas.length;
     renderPlayers();
+    if (passed && shouldMove()) {
+      activeNode.animate([
+        { filter: 'brightness(1)' },
+        { filter: 'brightness(1.85)', offset: .24 },
+        { filter: 'brightness(1)' }
+      ], { duration: 720, easing: 'ease-out' });
+    }
 
     if (expired) updateClock(0);
     const message = expired
@@ -1002,7 +1033,8 @@ byId('names').addEventListener('submit', event => {
     players: ['first', 'second'].map(key => ({
       name: names.get(key).trim(),
       position: 0,
-      score: 0
+      score: 0,
+      solved: new Set()
     })),
     decks: areas.map(() => ({ remaining: [], last: null })),
     active: 0,
@@ -1249,15 +1281,49 @@ function paintPlate() {
 
   for (const line of routeAxons) {
     background.strokeStyle = '#070c09c7';
-    background.lineWidth = 10;
+    background.lineWidth = 5.5;
     strokeAxon(background, line);
     background.strokeStyle = '#c0a76e90';
-    background.lineWidth = 2.4;
+    background.lineWidth = 1.65;
     strokeAxon(background, line);
     const middle = along(line, .5);
     background.fillStyle = '#dbc391';
     dot(background, middle.x, middle.y, 3);
   }
+
+  background.save();
+  background.clip(outline);
+  for (const station of stations) {
+    background.save();
+    background.translate(station.x, station.y);
+    background.scale(station.x > 500 ? -1 : 1, 1);
+    background.lineCap = 'round';
+    for (const angle of [-2.7, -1.7, -.75, .85, 1.83, 2.65]) {
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      const ray = Math.abs(dx) * 47 + 40;
+      background.beginPath();
+      background.moveTo(0, 0);
+      background.quadraticCurveTo(dx * ray * .65 - dy * 16, dy * ray * .65 + dx * 14, dx * ray, dy * ray);
+      background.strokeStyle = '#b7d6a785';
+      background.lineWidth = 1.45;
+      background.stroke();
+      for (const branch of [-1, 1]) {
+        const endX = dx * (ray + 12) + dy * branch * 17;
+        const endY = dy * (ray + 12) - dx * branch * 17;
+        background.beginPath();
+        background.moveTo(dx * ray * .72 - dy * 7, dy * ray * .72 + dx * 7);
+        background.quadraticCurveTo(dx * ray, dy * ray, endX, endY);
+        background.strokeStyle = '#b7d6a754';
+        background.lineWidth = .85;
+        background.stroke();
+        background.fillStyle = '#d7e5aa83';
+        dot(background, endX, endY, 1.25);
+      }
+    }
+    background.restore();
+  }
+  background.restore();
 }
 
 function paintSignal(line, seconds, period, phase, color, strength) {
