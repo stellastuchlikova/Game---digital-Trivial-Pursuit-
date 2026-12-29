@@ -47,6 +47,20 @@ input { font:inherit; color:var(--ink); padding:12px 13px; border:1px solid #625
 [hidden] { display:none !important; }
 @media (max-width:740px) { .categories{grid-template-columns:repeat(2,minmax(0,1fr));} .options{grid-template-columns:1fr;} }
 @media (max-width:420px) { main{width:calc(100% - 28px);padding-top:20px;} header{margin-bottom:23px;} .categories{grid-template-columns:1fr;} .category{min-height:110px;} }
+/* The category links share the game's organic neural shape. */
+.categories {gap:18px;}
+.category {
+  min-height:170px;padding:27px 28px;
+  border-radius:28% 36% 30% 39% / 32% 28% 40% 36%;
+  border-color:color-mix(in srgb,var(--accent) 32%,#405147);
+  background:radial-gradient(ellipse at 32% 18%,#304534,#16241c 77%);
+  transition:transform .23s ease,border-color .2s,box-shadow .24s;
+}
+.category:nth-child(even) {border-radius:36% 28% 39% 30% / 28% 33% 36% 42%;}
+.category:hover {transform:translateY(-3px);border-color:var(--accent);box-shadow:0 0 25px color-mix(in srgb,var(--accent) 23%,transparent);}
+.back {border-radius:22px 26px 19px 24px / 18px 22px 20px 19px;}
+@media(max-width:420px) {.category {min-height:130px;padding:22px 27px;}}
+@media(prefers-reduced-motion:reduce) {.category {transition:none;}.category:hover {transform:none;}}
 </style>
 </head>
 <body>
