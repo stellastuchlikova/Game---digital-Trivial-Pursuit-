@@ -519,6 +519,7 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
 }
 
 /* The question scene is separate from the map, so both remain stable during the flip. */
+html { scrollbar-gutter:stable; }
 body.question-open { overflow: hidden; }
 #game-screen.scene-background {
   filter: blur(5px) brightness(.53) saturate(.8);
@@ -659,6 +660,97 @@ body.question-open { overflow: hidden; }
 :root[data-motion="paused"] #game-screen,
 :root[data-motion="paused"] .question-scene::before { transition: none; }
 
+/* Synapse: responsive, compositor-friendly motion and competitive scorecards */
+:root { --ease-out: cubic-bezier(.2,.8,.2,1); --ease-in-out: cubic-bezier(.45,0,.25,1); }
+button { transition: transform .2s var(--ease-out), background-color .2s, border-color .2s, color .2s; }
+button:not(:disabled):active { transform: scale(.975); }
+.cta-pulse { position:relative; isolation:isolate; overflow:visible; font-weight:750; }
+.cta-pulse::after {
+  content:""; position:absolute; inset:-5px; border: 1px solid #e6ca94; border-radius:inherit;
+  pointer-events:none; opacity:0; animation:cta-breathe 2.8s ease-out infinite;
+}
+.cta-pulse:disabled::after { animation:none; }
+@keyframes cta-breathe { 0%,100% { transform:scale(.99);opacity:.12; } 45% { transform:scale(1.055);opacity:.65; } }
+.welcome-copy .entry-actions { flex-direction:column;align-items:flex-start;gap:14px; }
+#skip-intro, #start-match { min-height:66px; padding:16px 36px; border-radius:12px; font-size:clamp(1.18rem,2.4vw,1.48rem); background:linear-gradient(115deg,#f5dfb2,#cfab70); color:#201b13; }
+#skip-intro { width:min(100%,310px); }
+#show-rules { padding:9px 18px; background:#1b2b21; color:#e4d6b7; border-color:#766e55; }
+#start-match { flex:1; }
+#draw-area, #next { min-height:52px; width:100%; font-size:1.04rem; border-radius:10px; }
+#draw-area:disabled { opacity:.65; }
+.intro-body > section { animation-duration:.35s; animation-timing-function:var(--ease-out); }
+.welcome-copy h1 { animation:none; text-shadow:0 0 24px #fff0bc60,0 0 70px #a4d3a87a; }
+.game-view .positions { gap:11px; }
+.game-view .player-score {
+  --player-accent:#a8e3c9; display:grid;
+  grid-template-columns: minmax(0,1fr) auto; grid-template-rows:auto auto auto auto;
+  gap:4px 10px; padding:15px 16px 13px;
+  position:relative; overflow:hidden; border-radius:15px;
+  border-color:#48574a; background:linear-gradient(130deg,#24382d,#18241d 72%);
+  box-shadow:0 8px 26px #05080550; transition:border-color .25s,background-color .25s;
+}
+.game-view .player-score[data-player="2"] { --player-accent:#f0c77e; background:linear-gradient(130deg,#393221,#201f18 72%); }
+.game-view .player-score[data-active="true"] { border-color:var(--player-accent); }
+.game-view .player-score[data-active="true"]::before { content:""; position:absolute; left:0; width:3px; inset-block:12px; border-radius:4px; background:var(--player-accent); }
+.score-meta { grid-column:1; grid-row:1; display:flex; align-items:center; gap:7px; color:var(--player-accent); font-size:.72rem; font-weight:720; letter-spacing:.025em; min-height:22px; }
+.score-meta .token { width:21px;height:21px;flex-shrink:0; }
+.score-meta .leader-tag { margin-left:auto; color:#f8df99; }
+.game-view .player-score .player-name { grid-column:1;grid-row:2; font-size:1.1rem; line-height:1.15; }
+.game-view .player-score .player-area { grid-column:1;grid-row:3; font-size:.72rem; }
+.game-view .player-score .points { grid-column:2;grid-row:1 / 4; display:flex; gap:3px; align-items:baseline; color:var(--player-accent); line-height:1; }
+.score-value { font-family:Georgia,serif; font-size:clamp(2.2rem,4vw,3.35rem); font-variant-numeric:tabular-nums; letter-spacing:-.06em; font-weight:400; }
+.score-limit { font-size:.78rem;color:#c4c5b8;font-weight:550; }
+.score-track { grid-column:1/-1; grid-row:4; height:7px; border-radius:8px; overflow:hidden; background:#09130e99; margin-top:7px; position:relative; }
+.score-fill { position:absolute;inset:0; transform-origin:left; transform:scaleX(0); background:linear-gradient(90deg, color-mix(in srgb,var(--player-accent) 60%,#334b3d),var(--player-accent)); border-radius:inherit; transition:transform .65s var(--ease-out); }
+.score-race { grid-column:1/-1; margin:0; color:#c8cebe; font-size:.78rem; text-align:center; }
+.game-view .score-race { order:3; }
+.game-view .player-score { min-width:0; }
+.game-view .node { transition:transform .2s var(--ease-out),border-color .2s; }
+.node[data-draw="preview"] { outline:none; filter:none; transform:scale(1.045); border-color:var(--node-color); }
+.node[data-draw="selected"] { outline:none; filter:none; border-color:#ffe3a2; transform:scale(1.06); }
+.draw-halo { position:absolute; left:0;top:0; width:1px;height:1px; border-radius:50%; pointer-events:none; z-index:0; will-change:transform,opacity; }
+.draw-halo::before { content:""; position:absolute; inset:-42px -79px; border-radius:50%; background:radial-gradient(ellipse,#f4dea766, #e1be5922 48%,transparent 73%); }
+.draw-halo[data-final="true"]::before { background:radial-gradient(ellipse,#ffd98a88,#e1be5933 52%,transparent 74%); }
+#route { z-index:1; }
+/* One static backdrop, faded as a separate layer. The neural canvas is paused underneath. */
+#game-screen.scene-background { filter:none; transition:none; }
+.question-scene::before { display:none; }
+.scene-veil { position:fixed;inset:0;z-index:19;pointer-events:none;opacity:0; visibility:hidden; background:#08110ca8; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); transition:opacity .42s var(--ease-out),visibility 0s linear .42s; }
+.scene-veil[data-visible="true"] { opacity:1;visibility:visible;transition:opacity .42s var(--ease-out),visibility 0s; }
+.question-card,.timer-card { box-shadow:0 15px 45px #04080580; }
+.question-card { min-height:450px; }
+.question-card .feedback { min-height:52px; margin-top:15px; }
+.question-card .feedback[hidden] { display:block !important; visibility:hidden; }
+.neuron-flight { border-radius:20px; box-shadow:0 0 24px color-mix(in srgb,var(--scene-color) 45%,transparent); will-change:transform,opacity; }
+.timer-card .clock { position:relative; background:none; box-shadow:none; width:min(100%,250px); isolation:isolate; }
+.timer-card .clock::before { width:85%; box-shadow:none; background:radial-gradient(ellipse at center,#2a4031,#141f17 72%); }
+.timer-card .clock[data-urgent="true"] { box-shadow:none; --clock-color:#ed9b7e; }
+.clock-ring { position:absolute; inset:0; width:100%;height:100%; transform:rotate(-90deg); overflow:visible; }
+.clock-ring circle { fill:none; stroke-width:5.5; }
+.clock-track { stroke:#39483e; }
+.clock-meter { stroke:var(--clock-color);stroke-linecap:round; transition:stroke .35s ease; }
+.clock-label { font-variant-numeric:tabular-nums; min-width:3ch; text-align:center; }
+.clock-label small { font:500 .27em system-ui,sans-serif; margin-left:.15em; letter-spacing:0; color:var(--muted); }
+.clock[data-urgent="true"] .clock-label { color:#ffd0bc; }
+.scene-spark { box-shadow:none; }
+.scene-heading { margin-bottom:18px; }
+@media(max-width:849px) {
+  .game-view .player-score { padding:12px; }
+  .game-view .positions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .score-race { grid-column:1/-1; }
+  .score-meta { font-size:.65rem; }
+}
+@media(max-width:720px) {
+  .question-card { min-height:0; }
+  .question-card .feedback { min-height:40px;margin-top:8px; }
+  .timer-card .clock { width:68px; }
+  .score-value { font-size:2rem; }
+  .score-meta .leader-tag { display:none; }
+}
+@media(max-width:390px) { .game-view .player-score { grid-template-columns:1fr; } .game-view .player-score .points { grid-column:1;grid-row:4; } .score-track { grid-row:5; } }
+:root[data-motion="paused"] .cta-pulse::after { animation:none; }
+:root[data-motion="paused"] .score-fill,:root[data-motion="paused"] .scene-veil { transition:none; }
+
 </style>
 </head>
 <body>
@@ -673,8 +765,8 @@ body.question-open { overflow: hidden; }
       <h1 id="welcome-title" tabindex="-1">Synapse</h1>
       <p>„Propoj své středoškolské vědomosti.“</p>
       <div class="entry-actions">
-        <button class="primary" id="show-rules" type="button">Jak se hraje</button>
-        <button id="skip-intro" type="button">Přeskočit k nastavení</button>
+        <button class="primary cta-pulse" id="skip-intro" type="button">Začít hru</button>
+        <button id="show-rules" type="button">Jak se hraje</button>
       </div>
     </section>
 
@@ -714,7 +806,7 @@ body.question-open { overflow: hidden; }
           </div>
           <div class="entry-actions lobby-back">
             <button type="button" id="change-mode">Změnit délku</button>
-            <button class="primary" type="submit">Začít partii</button>
+            <button class="primary cta-pulse" id="start-match" type="submit">Začít partii</button>
           </div>
         </form>
       </div>
@@ -725,6 +817,7 @@ body.question-open { overflow: hidden; }
   <header>
     <div><h1>Synapse</h1><p id="game-goal"></p></div>
     <nav class="game-actions" aria-label="Ovládání partie">
+      <button id="sound-toggle" type="button" aria-pressed="true">Zvuk: zapnutý</button>
       <button id="open-settings" type="button">Nastavení</button>
       <button id="open-exit" type="button">Ukončit hru</button>
     </nav>
@@ -739,9 +832,9 @@ body.question-open { overflow: hidden; }
       <div class="game-panel">
         <section class="card waiting" id="waiting">
           <p class="status" id="status" aria-live="polite"></p>
-          <button class="primary" id="draw-area" type="button">Hrát</button>
+          <button class="primary cta-pulse" id="draw-area" type="button">Hrát</button>
           <p id="round-summary" aria-live="polite" hidden></p>
-          <button class="primary" id="next" type="button" hidden>Další tah</button>
+          <button class="primary cta-pulse" id="next" type="button" hidden>Další tah</button>
         </section>
 <section class="card" id="finish" hidden>
   <h2 id="result" tabindex="-1"></h2>
@@ -752,6 +845,7 @@ body.question-open { overflow: hidden; }
     </aside>
   </div>
 </div>
+<div class="scene-veil" id="scene-veil" aria-hidden="true"></div>
 <section id="turn" class="question-scene" role="dialog" aria-modal="true" aria-labelledby="prompt" tabindex="-1" hidden>
   <div class="scene-shell">
     <article id="question-card" class="question-card">
@@ -763,7 +857,7 @@ body.question-open { overflow: hidden; }
     </article>
     <aside id="timer-card" class="timer-card" aria-label="Čas na odpověď">
       <p class="timer-label">Zbývající čas</p>
-      <div class="clock" id="clock" role="timer" aria-label="Zbývající čas" aria-live="off"><span class="clock-label" id="clock-label"></span></div>
+      <div class="clock" id="clock" role="timer" aria-label="Zbývající čas" aria-live="off"><svg class="clock-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="clock-track" cx="50" cy="50" r="44"/><circle class="clock-meter" id="clock-meter" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg><span class="clock-label"><span id="clock-label">30</span><small>s</small></span></div>
       <div class="scene-actions" id="scene-actions" hidden>
         <button id="scene-settings" type="button">Nastavení</button>
         <button id="scene-exit" type="button">Ukončit hru</button>
@@ -782,6 +876,7 @@ body.question-open { overflow: hidden; }
       </select>
       <p class="muted limit-note" id="limit-note">Při přepnutí na 12 bodů může partie rovnou skončit, pokud už někdo dosáhl limitu.</p>
     </div>
+    <button id="settings-sound" type="button" aria-pressed="true">Zvuk: zapnutý</button>
     <button id="motion" type="button">Pozastavit animaci</button>
     <div class="entry-actions">
       <button type="submit" value="back">Zpět do hry</button>
@@ -830,6 +925,64 @@ const playButton = byId('draw-area');
 const settings = byId('settings');
 const exitGame = byId('exit-game');
 let turnClock = null;
+// Short, non-musical UI cues, synthesized locally for exact timing and offline use.
+let soundEnabled = true, audioContext = null, audioMaster = null;
+try { soundEnabled = localStorage.getItem('synapse-sound') !== 'off'; } catch {}
+function unlockSound() {
+  if (!soundEnabled) return;
+  try {
+    if (!audioContext) {
+      const Context=window.AudioContext||window.webkitAudioContext;
+      if (!Context) return;
+      audioContext=new Context();
+      audioMaster=audioContext.createGain();
+      audioMaster.gain.value=.48;
+      audioMaster.connect(audioContext.destination);
+    }
+    if(audioContext.state==='suspended') audioContext.resume().catch(()=>{});
+  } catch {}
+}
+function tone(from,to,duration,volume,type='sine',delay=0) {
+  if (!soundEnabled || !audioContext || audioContext.state!=='running') return;
+  const t=audioContext.currentTime+delay, osc=audioContext.createOscillator(), gain=audioContext.createGain();
+  osc.type=type;
+  osc.frequency.setValueAtTime(from,t);
+  osc.frequency.exponentialRampToValueAtTime(to,t+duration);
+  gain.gain.setValueAtTime(.0001,t);
+  gain.gain.exponentialRampToValueAtTime(volume,t+.008);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  osc.connect(gain);gain.connect(audioMaster);
+  osc.start(t);osc.stop(t+duration+.01);
+  osc.onended=()=>{osc.disconnect();gain.disconnect();};
+}
+function beep(cue,step=0) {
+  if(cue==='draw') tone(540+step*33,410+step*24,.075,.09,'sine');
+  if(cue==='lock') {tone(320,840,.19,.15,'triangle');tone(1020,760,.12,.08,'sine',.10);}
+  if(cue==='open') tone(240,670,.23,.09,'sine');
+  if(cue==='return') tone(470,190,.22,.07,'sine');
+  if(cue==='tick') tone(step<=5?820:480,step<=5?620:360,.055,step<=5?.10:.055,'sine');
+  if(cue==='correct') {tone(450,1250,.32,.17,'sine');tone(1450,1100,.22,.07,'triangle',.11);}
+  if(cue==='wrong') tone(220,95,.29,.12,'triangle');
+  if(cue==='point') {tone(690,1100,.18,.15,'sine');tone(1400,1750,.10,.07,'sine',.08);}
+  if(cue==='start') tone(210,690,.30,.12,'sine');
+}
+function syncSound() {
+  ['sound-toggle','settings-sound'].forEach(id=>{
+    const button=byId(id);button.textContent=soundEnabled?'Zvuk: zapnutý':'Zvuk: vypnutý';
+    button.setAttribute('aria-pressed',String(soundEnabled));
+  });
+  if(audioMaster) audioMaster.gain.value=soundEnabled?.48:0;
+}
+function toggleSound() {
+  soundEnabled=!soundEnabled;
+  try{localStorage.setItem('synapse-sound',soundEnabled?'on':'off');}catch{}
+  syncSound();
+  if(soundEnabled){unlockSound();beep('lock');}
+}
+['sound-toggle','settings-sound'].forEach(id=>byId(id).addEventListener('click',toggleSound));
+document.addEventListener('pointerdown',unlockSound,{passive:true});
+document.addEventListener('keydown',unlockSound,{passive:true});
+syncSound();
 const nodes = areas.map(({ name, position: [x, y], color }) => {
   const item = document.createElement('li');
   item.style.setProperty('--x', x + '%');
@@ -957,34 +1110,41 @@ function renderPlayers() {
       ? `Správně odpověděli hráči: ${solvedBy.join(', ')}.`
       : 'Zatím bez správné odpovědi.');
   });
-  positions.replaceChildren();
   positions.hidden = game === null;
-  if (!game) return;
-
-  game.players.forEach((player, index) => {
-    if (player.position !== null) nodes[player.position].tokens.append(marker(index));
-
-    const card = document.createElement('div');
-    card.className = 'player-score';
-    card.dataset.active = String(game.active === index);
-    const name = document.createElement('strong');
-    name.className = 'player-name';
-    name.textContent = playerName(player, index);
-    const area = document.createElement('span');
-    area.className = 'player-area';
-    area.textContent = areas[player.position]?.name ?? 'Čeká na první los';
-    const points = document.createElement('span');
-    points.className = 'points';
-    points.textContent = `${player.score} / ${game.limit} b.`;
-    points.setAttribute('aria-label', `${player.score} bodů ze ${game.limit}`);
-    const progress = document.createElement('progress');
-    progress.className = 'score-progress';
-    progress.max = game.limit;
-    progress.value = player.score;
-    progress.setAttribute('aria-label', `Body hráče ${playerName(player, index)}`);
-    card.append(marker(index), name, area, points, progress);
-    positions.append(card);
+  if (!game) { positions.replaceChildren(); return; }
+  const scores=game.players.map(p=>p.score);
+  const differential=scores[0]-scores[1];
+  game.players.forEach((player,index)=>{
+    if(player.position!==null) nodes[player.position].tokens.append(marker(index));
+    let card=positions.querySelector(`.player-score[data-player="${index+1}"]`);
+    if(!card){
+      card=document.createElement('div');card.className='player-score';card.dataset.player=String(index+1);
+      card.innerHTML='<div class="score-meta"><span class="turn-tag"></span><span class="leader-tag"></span></div><strong class="player-name"></strong><span class="player-area"></span><span class="points"><span class="score-value">0</span><span class="score-limit"></span></span><div class="score-track" role="progressbar"><span class="score-fill"></span></div>';
+      card.querySelector('.score-meta').prepend(marker(index));
+      positions.append(card);
+    }
+    const active=game.active===index;
+    const leading=player.score>scores[1-index];
+    card.dataset.active=String(active);
+    card.querySelector('.turn-tag').textContent=game.active===null?(leading?'Vítěz':'Druhý hráč'):active?'Na tahu':'Soupeř';
+    card.querySelector('.leader-tag').textContent=leading?'Vedení':'';
+    card.querySelector('.player-name').textContent=playerName(player,index);
+    card.querySelector('.player-area').textContent=areas[player.position]?.name??'Čeká na první los';
+    const value=card.querySelector('.score-value');
+    value.textContent=player.score;
+    card.querySelector('.score-limit').textContent='/ '+game.limit;
+    card.querySelector('.points').setAttribute('aria-label',`${player.score} bodů ze ${game.limit}`);
+    const progress=card.querySelector('.score-track');
+    progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax',game.limit);
+    progress.setAttribute('aria-valuenow',player.score);
+    progress.setAttribute('aria-label','Body hráče '+playerName(player,index));
+    progress.firstElementChild.style.transform=`scaleX(${Math.min(1,player.score/game.limit)})`;
   });
+  let race=positions.querySelector('.score-race');
+  if(!race){race=document.createElement('p');race.className='score-race';positions.append(race);}
+  const leader=differential>0?0:1;
+  const left=game.limit-Math.max(...scores);
+  race.textContent=left===0?'Cíl dosažen!':left===1?'Rozhodující bod na dosah!':differential===0?'Vyrovnané skóre':`${playerName(game.players[leader],leader)} vede o ${Math.abs(differential)} b.`;
 }
 
 function playerName(player, index) {
@@ -1011,54 +1171,67 @@ function showTurn() {
   playButton.focus();
 }
 
+let drawHalo=null, haloAnimation=null;
+function clearDrawHalo(){
+  haloAnimation?.cancel();haloAnimation=null;
+  drawHalo?.remove();drawHalo=null;
+}
+function moveDrawHalo(index,duration,final=false){
+  if(!shouldMove())return;
+  const node=nodes[index].label.getBoundingClientRect(), map=brain.getBoundingClientRect();
+  const transform=`translate3d(${node.left+node.width/2-map.left}px,${node.top+node.height/2-map.top}px,0)`;
+  if(!drawHalo){
+    drawHalo=document.createElement('div');drawHalo.className='draw-halo';brain.append(drawHalo);
+    drawHalo.style.transform=transform;
+  } else {
+    const from=getComputedStyle(drawHalo).transform;
+    haloAnimation?.cancel();
+    drawHalo.style.transform=transform;
+    haloAnimation=drawHalo.animate([{transform:from},{transform}],{duration:Math.min(duration*.82,260),easing:'cubic-bezier(.2,.7,.25,1)'});
+  }
+  if(final)drawHalo.dataset.final='true';
+}
 function drawArea() {
-  if (playButton.disabled || waiting.hidden) return;
-  const player = game.players[game.active];
-  const selected = Math.floor(Math.random() * areas.length);
-  const previews = shouldMove() ? shuffle(areas.map((_, index) => index).filter(index => index !== selected)) : [];
-  const path = previews.length ? [...previews, ...previews.slice(0, 3)] : [];
-  const delays = [110, 125, 150, 175, 205, 250, 320, 420, 540];
-
-  playButton.disabled = true;
-  playButton.textContent = 'Losuji oblast…';
-  status.textContent = `Losuje se oblast pro ${playerName(player, game.active)}.`;
-  let step = 0;
-  let timeout = null;
-  let remaining = 0;
-  let deadline = 0;
-  const drawClock = {
-    pause() {
-      clearTimeout(timeout);
-      remaining = Math.max(0, deadline - performance.now());
-    },
-    resume() {
-      deadline = performance.now() + remaining;
-      timeout = setTimeout(advance, remaining);
-    },
-    stop() {
-      clearTimeout(timeout);
-    }
+  if(playButton.disabled||waiting.hidden)return;
+  unlockSound();
+  const player=game.players[game.active];
+  const selected=Math.floor(Math.random()*areas.length);
+  const direction=Math.random()<.5?1:-1;
+  const start=Math.floor(Math.random()*areas.length);
+  const path=Array.from({length:10},(_,i)=>(start+i*direction+60)%6);
+  while(path.at(-1)!==selected)path.push((path.at(-1)+direction+6)%6);
+  const previews=shouldMove()?path:[];
+  let step=0,timeout=null,remaining=0,deadline=0,locked=false;
+  playButton.disabled=true;playButton.textContent='Losuji oblast…';
+  status.textContent=`Losuje se oblast pro ${playerName(player,game.active)}.`;
+  const version=sceneVersion;
+  const drawClock={
+    pause(){clearTimeout(timeout);remaining=Math.max(0,deadline-performance.now());haloAnimation?.pause();},
+    resume(){haloAnimation?.play();deadline=performance.now()+remaining;timeout=setTimeout(advance,remaining);},
+    stop(){clearTimeout(timeout);clearDrawHalo();}
   };
-
-  function advance() {
-    if (step < path.length) {
-      highlightArea(path[step], 'preview');
-      remaining = delays[step++];
-      drawClock.resume();
-      return;
+  function advance(){
+    if(version!==sceneVersion)return;
+    if(step<previews.length-1){
+      const progress=step/Math.max(1,previews.length-1);
+      remaining=70+Math.round(230*progress**2.5);
+      moveDrawHalo(previews[step],remaining);
+      highlightArea(previews[step],'preview');
+      beep('draw',step++);
+      drawClock.resume();return;
     }
-    player.position = selected;
-    highlightArea(selected, 'selected');
-    renderPlayers();
-    openQuestion();
+    if(!locked){
+      locked=true;
+      player.position=selected;
+      highlightArea(selected,'selected');
+      moveDrawHalo(selected,260,true);beep('lock');
+      renderPlayers();
+      remaining=shouldMove()?300:40;
+      drawClock.resume();return;
+    }
+    clearDrawHalo();openQuestion();
   }
-
-  turnClock = drawClock;
-  if (path.length) advance();
-  else {
-    remaining = 320;
-    drawClock.resume();
-  }
+  turnClock=drawClock;advance();
 }
 
 // Each player shares the same shuffled deck for a subject; no duplicate question
@@ -1124,6 +1297,8 @@ function removeSceneEffects() {
 }
 function resetQuestionScene() {
   sceneVersion++;
+  clearDrawHalo();
+  delete byId('scene-veil').dataset.visible;
   [questionCard,timerCard].forEach(card=>card.getAnimations().forEach(animation=>animation.cancel()));
   removeSceneEffects();
   turn.hidden = true;
@@ -1133,6 +1308,7 @@ function resetQuestionScene() {
   gameScreen.classList.remove('scene-background');
   gameScreen.inert = false;
   document.body.classList.remove('question-open');
+  syncMotion();
   next.hidden = true;
   roundSummary.hidden = true;
   playButton.hidden = false;
@@ -1160,29 +1336,26 @@ function neuronFlight(area, node, destination, returning) {
   });
   flight.textContent = area.name;
   document.body.append(flight);
-  const small = `translate(${ox-dx}px,${oy-dy}px) scale(${sx},${sy}) rotateY(0deg)`;
-  const big = 'translate(0,0) scale(1,1) rotateY(0deg)';
-  const frames = returning ? [
-    {transform:'perspective(1300px) rotateY(-88deg)',opacity:.5},
-    {transform:big,opacity:1,offset:.36,borderRadius:'20px'},
-    {transform:small,opacity:.75,borderRadius:'28% 22% 30% 23%'}
-  ] : [
-    {transform:small,opacity:1},
-    {transform:big,opacity:1,offset:.68,borderRadius:'20px'},
-    {transform:'perspective(1300px) rotateY(89deg)',opacity:.75,borderRadius:'20px'}
+  const transform=(x,y,sx,sy,r)=>`perspective(1400px) translate3d(${x}px,${y}px,0) scale(${sx},${sy}) rotateY(${r}deg)`;
+  const small=transform(ox-dx,oy-dy,sx,sy,0);
+  const big=transform(0,0,1,1,0);
+  const edge=transform(0,0,1,1,returning?-78:78);
+  const frames=returning?[
+    {transform:edge,opacity:0},{transform:big,opacity:1,offset:.34},{transform:small,opacity:0}
+  ]:[
+    {transform:small,opacity:1},{transform:big,opacity:1,offset:.72},{transform:edge,opacity:0}
   ];
-  return animateScene(flight, frames, {duration:returning ? 570 : 780,easing:'cubic-bezier(.22,.74,.22,1)',fill:'forwards'})
-    .then(() => flight.remove());
+  return animateScene(flight,frames,{duration:returning?520:630,easing:'cubic-bezier(.42,0,.24,1)',fill:'forwards'}).then(()=>flight.remove());
 }
 function questionBurst() {
   if (!shouldMove()) return;
   const field = byId('spark-field');
   const bounds = questionCard.getBoundingClientRect();
   const tones = ['#eacb87','#c7efb1','#f5e2a8','#a6f1c8'];
-  for (let i=0;i<36;i++) {
+  for (let i=0;i<24;i++) {
     const spark = document.createElement('span');
     spark.className = 'scene-spark';
-    const angle = i * Math.PI * 2 / 36;
+    const angle = i * Math.PI * 2 / 24;
     const distance = .3 + Math.random() * .28;
     spark.style.setProperty('--dx', Math.cos(angle)*bounds.width*distance+'px');
     spark.style.setProperty('--dy', Math.sin(angle)*bounds.height*distance+'px');
@@ -1217,30 +1390,37 @@ async function flyPoint(node, playerIndex, version) {
   if (version !== sceneVersion) return;
 }
 async function revealQuestion(area, activeNode, version) {
-  const destination = questionCard.getBoundingClientRect();
-  await neuronFlight(area,activeNode,destination,false);
-  if (version !== sceneVersion) return false;
-  turn.dataset.phase='answering';
+  const destination=questionCard.getBoundingClientRect();
+  if(!shouldMove()){turn.dataset.phase='answering';return version===sceneVersion;}
+  const flight=neuronFlight(area,activeNode,destination,false);
+  // Start the cards while the neuron is completing its turn, not after it has vanished.
+  await sceneDelay(410);
+  if(version!==sceneVersion)return false;
+  turn.dataset.phase='answering';beep('open');
   await Promise.all([
-    animateScene(questionCard,[{transform:'perspective(1400px) rotateY(-85deg)',opacity:.35},{transform:'rotateY(0deg)',opacity:1}],{duration:390,easing:'ease-out'}),
-    animateScene(timerCard,[{transform:'translateX(42px) scale(.93)',opacity:0},{transform:'translateX(0) scale(1)',opacity:1}],{duration:430,easing:'ease-out'})
+    flight,
+    animateScene(questionCard,[{transform:'perspective(1400px) rotateY(-72deg) scale(.96)',opacity:0},{transform:'perspective(1400px) rotateY(0deg) scale(1)',opacity:1}],{duration:360,easing:'cubic-bezier(.16,1,.3,1)'}),
+    animateScene(timerCard,[{transform:'translate3d(22px,0,0) scale(.96)',opacity:0},{transform:'translate3d(0,0,0) scale(1)',opacity:1}],{duration:390,easing:'cubic-bezier(.16,1,.3,1)'})
   ]);
-  return version === sceneVersion;
+  return version===sceneVersion;
 }
 async function finishQuestionScene({area,activeNode,playerIndex,passed,message,version}) {
-  await sceneDelay(shouldMove() ? 1750 : 1250);
-  if (version !== sceneVersion) return;
+  await sceneDelay(shouldMove()?1400:1250);
+  if(version!==sceneVersion)return;
   turn.dataset.phase='leaving';
   const destination=questionCard.getBoundingClientRect();
-  await Promise.all([
-    animateScene(questionCard,[{transform:'rotateY(0deg)',opacity:1},{transform:'perspective(1400px) rotateY(90deg)',opacity:0}],{duration:360,easing:'ease-in',fill:'forwards'}),
-    animateScene(timerCard,[{transform:'translateX(0)',opacity:1},{transform:'translateX(36px) scale(.94)',opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'})
+  beep('return');
+  const leaving=Promise.all([
+    animateScene(questionCard,[{transform:'perspective(1400px) rotateY(0deg)',opacity:1},{transform:'perspective(1400px) rotateY(80deg)',opacity:0}],{duration:330,easing:'cubic-bezier(.45,0,.6,1)',fill:'forwards'}),
+    animateScene(timerCard,[{transform:'translate3d(0,0,0)',opacity:1},{transform:'translate3d(18px,0,0) scale(.96)',opacity:0}],{duration:285,easing:'ease-in',fill:'forwards'})
   ]);
-  if (version !== sceneVersion) return;
+  if(shouldMove())await sceneDelay(180);
+  if(version!==sceneVersion)return;
   delete turn.dataset.visible;
+  delete byId('scene-veil').dataset.visible;
   gameScreen.classList.remove('scene-background');
-  await neuronFlight(area,activeNode,destination,true);
-  if (version !== sceneVersion) return;
+  await Promise.all([leaving,neuronFlight(area,activeNode,destination,true)]);
+  if(version!==sceneVersion)return;
   turn.hidden=true;
   document.body.classList.remove('question-open');
   removeSceneEffects();
@@ -1249,11 +1429,13 @@ async function finishQuestionScene({area,activeNode,playerIndex,passed,message,v
     if (version !== sceneVersion) return;
   }
   renderPlayers();
+  if(passed)beep('point');
+  syncMotion();
   gameScreen.inert=false;
   if (passed && shouldMove()) {
     const scoreCard=positions.children[playerIndex];
     const points=scoreCard?.querySelector('.points');
-    if (scoreCard) animateScene(scoreCard,[{boxShadow:'0 0 0 #e7c68b00'},{boxShadow:'0 0 30px #e7c68b99',offset:.35},{boxShadow:'0 0 0 #e7c68b00'}],{duration:620,easing:'ease-out'});
+    if (scoreCard) animateScene(scoreCard,[{transform:'scale(1)'},{transform:'scale(1.025)',offset:.35},{transform:'scale(1)'}],{duration:500,easing:'ease-out'});
     if (points) animateScene(points,[{transform:'scale(1)'},{transform:'scale(1.2)',offset:.4},{transform:'scale(1)'}],{duration:520,easing:'ease-out'});
   }
   waiting.hidden=false;
@@ -1284,6 +1466,8 @@ async function openQuestion() {
   gameScreen.inert=true;
   gameScreen.classList.add('scene-background');
   document.body.classList.add('question-open');
+  syncMotion();
+  byId('scene-veil').dataset.visible='true';
   turn.focus({preventScroll:true});
   feedback.hidden = true;
   next.hidden = true;
@@ -1297,7 +1481,9 @@ async function openQuestion() {
   const clockLabel = byId('clock-label');
   let remaining = questionSeconds * 1000;
   let deadline = 0;
-  let ticker = null;
+  let ticker = null, ringAnimation=null, lastSecond=null;
+  const meter=byId('clock-meter');
+  meter.getAnimations().forEach(a=>a.cancel());
   let answered = false;
   let paused = true;
   turnClock=null;
@@ -1305,7 +1491,8 @@ async function openQuestion() {
   function settle(selection) {
     if (answered || paused || version !== sceneVersion) return;
     answered = true;
-    clearInterval(ticker);
+    cancelAnimationFrame(ticker);
+    ringAnimation?.cancel();
     turnClock = null;
     const expired = performance.now() >= deadline || selection === null;
     const passed = !expired && selection === correct;
@@ -1320,7 +1507,8 @@ async function openQuestion() {
     } else if (!expired) {
       buttons[selection].dataset.result = 'incorrect';
     }
-    updateClock(expired ? 0 : Math.max(0,deadline-performance.now()));
+    updateClock(expired ? 0 : Math.max(0,deadline-performance.now()),true);
+    beep(passed?'correct':'wrong');
     turn.dataset.phase='feedback';
     sceneControls.hidden=true;
     questionCard.dataset.outcome=passed?'correct':'wrong';
@@ -1339,11 +1527,21 @@ async function openQuestion() {
     void finishQuestionScene({area,activeNode,playerIndex,passed,message,version});
   }
 
-  function updateClock(remaining) {
-    const secondsLeft = Math.ceil(remaining / 1000);
-    clockLabel.textContent = `${secondsLeft} s`;
-    clock.style.setProperty('--time-left', `${remaining / (questionSeconds * 10)}%`);
-    clock.dataset.urgent = String(secondsLeft <= 8);
+  function updateClock(ms,freeze=false,audible=false) {
+    const secondsLeft=Math.ceil(ms/1000);
+    if(secondsLeft!==lastSecond){
+      clockLabel.textContent=secondsLeft;
+      clock.dataset.urgent=String(secondsLeft<=8);
+      if(audible&&lastSecond!==null&&secondsLeft<lastSecond&&secondsLeft>0)beep('tick',secondsLeft);
+      lastSecond=secondsLeft;
+    }
+    if(freeze)meter.style.strokeDashoffset=String(100*(1-ms/(questionSeconds*1000)));
+  }
+  function animateRing(){
+    ringAnimation?.cancel();
+    const from=100*(1-remaining/(questionSeconds*1000));
+    meter.style.strokeDashoffset=String(from);
+    ringAnimation=meter.animate([{strokeDashoffset:String(from)},{strokeDashoffset:'100'}],{duration:remaining,easing:'linear',fill:'forwards'});
   }
 
   const buttons = options.map((option, index) => {
@@ -1363,10 +1561,10 @@ async function openQuestion() {
   function tick() {
     remaining = Math.max(0, deadline - performance.now());
     if (remaining === 0) settle(null);
-    else updateClock(remaining);
+    else {updateClock(remaining,false,true);ticker=requestAnimationFrame(tick);}
   }
 
-  updateClock(remaining);
+  updateClock(remaining,true);
   if (!await revealQuestion(area,activeNode,version)) return;
   buttons.forEach(button=>{button.disabled=false;});
   sceneControls.hidden=false;
@@ -1374,19 +1572,22 @@ async function openQuestion() {
     pause() {
       if(paused || answered) return;
       remaining = Math.max(0,deadline-performance.now());
-      clearInterval(ticker);
+      cancelAnimationFrame(ticker);
+      ringAnimation?.cancel();
       paused=true;
-      updateClock(remaining);
+      updateClock(remaining,true);
     },
     resume() {
       if(!paused || answered) return;
       paused=false;
       deadline = performance.now() + remaining;
       if(remaining===0) { settle(null); return; }
-      ticker = setInterval(tick, 100);
+      animateRing();
+      ticker=requestAnimationFrame(tick);
     },
     stop() {
-      clearInterval(ticker);
+      cancelAnimationFrame(ticker);
+      ringAnimation?.cancel();
       answered = true;
     }
   };
@@ -1438,6 +1639,7 @@ function showResult(winnerIndex) {
 
 byId('names').addEventListener('submit', event => {
   event.preventDefault();
+  unlockSound();beep('start');
   const names = new FormData(event.currentTarget);
   game = {
     players: ['first', 'second'].map(key => ({
@@ -1453,6 +1655,7 @@ byId('names').addEventListener('submit', event => {
   };
   intro.hidden = true;
   gameScreen.hidden = false;
+  if(shouldMove())animateScene(gameScreen,[{opacity:0},{opacity:1}],{duration:350,easing:'ease-out'});
   renderGoal();
   brain.prepend(canvas);
   resizeNetwork();
@@ -1850,14 +2053,14 @@ function paintFrame(seconds) {
 
 let frame = null;
 let seconds = 0;
-let lastFrame = 0;
+let lastFrame = 0, lastPaint=0;
 let userMotionPreference = null;
 const shouldMove = () => userMotionPreference ?? !reducedMotion.matches;
 
 function animate(time) {
   if (lastFrame) seconds += Math.min((time - lastFrame) / 1000, .05);
   lastFrame = time;
-  paintFrame(seconds);
+  if(time-lastPaint>=30){paintFrame(seconds);lastPaint=time;}
   frame = requestAnimationFrame(animate);
 }
 
@@ -1865,7 +2068,7 @@ function syncMotion() {
   const enabled = shouldMove();
   document.documentElement.dataset.motion = enabled ? 'playing' : 'paused';
   motion.textContent = enabled ? 'Pozastavit animaci' : 'Spustit animaci';
-  if (!enabled || document.hidden) {
+  if (!enabled || document.hidden || document.body.classList.contains('question-open')) {
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null;
     lastFrame = 0;
@@ -1876,7 +2079,7 @@ function syncMotion() {
 
 function resizeNetwork() {
   const { width, height } = canvas.parentElement.getBoundingClientRect();
-  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  const scale = Math.min(window.devicePixelRatio || 1, 1.5);
   plate.width = canvas.width = Math.max(1, Math.round(width * scale));
   plate.height = canvas.height = Math.max(1, Math.round(height * scale));
   for (const context of [ctx, background]) {
