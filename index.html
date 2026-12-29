@@ -1017,7 +1017,7 @@ main:has(#intro:not([hidden])) {width:min(1640px,calc(100% - 32px));padding:16px
 <body>
 <main>
 <section id="intro" class="intro" data-stage="welcome">
-  <button class="music-control" id="intro-music" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18c0 1.65-1.6 3-3.5 3S2 20 2 18.5 3.6 16 5.5 16 9 16.4 9 18Zm12-2c0 1.65-1.6 3-3.5 3S14 18 14 16.5 15.6 14 17.5 14 21 14.4 21 16Z"/></svg><span>Spustit hudbu</span></button>
+  <button class="music-control" id="intro-music" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18c0 1.65-1.6 3-3.5 3S2 20 2 18.5 3.6 16 5.5 16 9 16.4 9 18Zm12-2c0 1.65-1.6 3-3.5 3S14 18 14 16.5 15.6 14 17.5 14 21 14.4 21 16Z"/></svg><span>Vypnout hudbu</span></button>
   <a class="question-library-link" href="questions.html">Přehled otázek <span aria-hidden="true">↗</span></a>
   <div class="intro-art" id="intro-art" aria-hidden="true">
     <canvas id="network" aria-hidden="true"></canvas>
@@ -1250,15 +1250,17 @@ document.addEventListener('keydown',unlockSound,{passive:true});
 syncSound();
 // Original background music. Browsers require a user gesture before playback.
 const soundtrack=byId('soundtrack');
-let musicEnabled=true, musicStarted=false, musicRequestPending=false, musicFailed=false, musicFade=0;
+let musicEnabled=true, musicRequestPending=false, musicFailed=false, musicFade=0, musicAttempt=0;
 try { musicEnabled=localStorage.getItem('synapse-music')!=='off'; } catch {}
 const musicButtons=['intro-music','game-music','settings-music'].map(byId);
 function updateMusicUI(){
-  const playing=musicEnabled && !soundtrack.paused;
+  const enabled=musicEnabled&&!musicFailed;
   for(const button of musicButtons){
-    const text=musicFailed?'Hudba nedostupná':playing?'Hudba: zapnutá':musicEnabled?'Spustit hudbu':'Hudba: vypnutá';
+    const text=musicFailed?'Hudba nedostupná':enabled?'Vypnout hudbu':'Zapnout hudbu';
     const label=button.querySelector('span')||button;label.textContent=text;
-    button.setAttribute('aria-pressed',String(playing));
+    button.setAttribute('aria-pressed',String(enabled));
+    button.disabled=musicFailed;
+    button.title=enabled&&soundtrack.paused?'Hudba se spustí automaticky, případně při první interakci.':'';
   }
 }
 function musicTarget(){
@@ -1279,20 +1281,36 @@ function fadeMusic(){
 function startMusic(){
   if(!musicEnabled||musicFailed||document.hidden||musicRequestPending||!soundtrack.paused)return;
   musicRequestPending=true;
+  const attempt=++musicAttempt;
   soundtrack.volume=musicTarget();
-  soundtrack.play().then(()=>{musicStarted=true;musicRequestPending=false;updateMusicUI();}).catch(error=>{
+  soundtrack.play().then(()=>{
+    if(attempt!==musicAttempt)return;
     musicRequestPending=false;
+    if(!musicEnabled||document.hidden)soundtrack.pause();
+    updateMusicUI();
+  }).catch(error=>{
+    if(attempt!==musicAttempt)return;
+    musicRequestPending=false;
+    // Autoplay restrictions are normal; the first real interaction retries playback.
     if(error.name==='NotSupportedError')musicFailed=true;
     updateMusicUI();
   });
 }
+function pauseMusic(){
+  musicAttempt++;
+  musicRequestPending=false;
+  cancelAnimationFrame(musicFade);
+  soundtrack.autoplay=false;
+  soundtrack.pause();
+}
 function toggleMusic(){
   if(musicFailed)return;
-  if(musicEnabled && (!soundtrack.paused||musicRequestPending)){
-    musicEnabled=false;soundtrack.pause();
-  }else{
-    musicEnabled=true;startMusic();
-  }
+  musicEnabled=!musicEnabled;
+  if(musicEnabled){
+    soundtrack.volume=musicTarget();
+    soundtrack.autoplay=true;
+    startMusic();
+  } else pauseMusic();
   try{localStorage.setItem('synapse-music',musicEnabled?'on':'off');}catch{}
   updateMusicUI();
 }
@@ -1302,16 +1320,27 @@ function musicGesture(event){
   startMusic();
 }
 document.addEventListener('pointerdown',musicGesture,{passive:true});
+document.addEventListener('click',musicGesture,{capture:true,passive:true});
 document.addEventListener('keydown',musicGesture,{passive:true});
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)soundtrack.pause();
-  else if(musicStarted)startMusic();
+  if(document.hidden)pauseMusic();
+  else if(musicEnabled){
+    soundtrack.volume=musicTarget();
+    soundtrack.autoplay=true;
+    startMusic();
+  }
   updateMusicUI();
 });
-soundtrack.addEventListener('play',updateMusicUI);
+soundtrack.addEventListener('play',()=>{
+  if(!musicEnabled||document.hidden)soundtrack.pause();
+  updateMusicUI();
+});
 soundtrack.addEventListener('pause',updateMusicUI);
 soundtrack.addEventListener('error',()=>{musicFailed=true;updateMusicUI();});
+soundtrack.volume=musicTarget();
+soundtrack.autoplay=musicEnabled&&!document.hidden;
 updateMusicUI();
+startMusic();
 const nodes = areas.map(({ name, position: [x, y], color }) => {
   const item = document.createElement('li');
   item.style.setProperty('--x', x + '%');
