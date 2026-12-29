@@ -33,6 +33,7 @@ jobs:
           install -D index.html _site/index.html
           install -D questions.html _site/questions.html
           install -D questions.js _site/questions.js
+          install -D soundtrack.mp3 _site/soundtrack.mp3
       - name: Upload the game
         uses: actions/upload-pages-artifact@v4
         with:

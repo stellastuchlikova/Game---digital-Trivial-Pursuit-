@@ -751,15 +751,152 @@ button:not(:disabled):active { transform: scale(.975); }
 :root[data-motion="paused"] .cta-pulse::after { animation:none; }
 :root[data-motion="paused"] .score-fill,:root[data-motion="paused"] .scene-veil { transition:none; }
 
+/* A cinematic opening scene, separate from the playing board. */
+main:has(#intro:not([hidden])[data-stage="welcome"]) {
+  width: min(1640px, calc(100% - 32px));
+  padding: 16px 0;
+}
+.intro[data-stage="welcome"] {
+  min-height: calc(100svh - 32px);
+  border-radius: 27px;
+  isolation: isolate;
+  background: #0c1713;
+  border-color: #79785b80;
+  box-shadow:0 12px 70px #080c09;
+}
+.intro[data-stage="welcome"]::before {
+  background:
+    radial-gradient(ellipse at 50% 40%,#38584570 0%,#1d362c5c 32%,transparent 65%),
+    radial-gradient(ellipse at 8% 12%,#476b4b38,transparent 42%),
+    radial-gradient(ellipse at 88% 90%,#647b4f35,transparent 46%),
+    #0c1814;
+}
+.intro[data-stage="welcome"]::after {
+  background:
+    radial-gradient(ellipse at 50% 48%,#101b148c 0%,#101a145c 24%,transparent 50%),
+    radial-gradient(ellipse at center,transparent 42%,#08110d91 100%);
+}
+.intro[data-stage="welcome"] .intro-art {
+  inset:0; opacity:1; filter:none;
+}
+.intro[data-stage="welcome"] .intro-body {
+  padding:clamp(74px,10vh,116px) 25px clamp(55px,9vh,100px);
+  text-align:center;
+}
+.welcome-copy {
+  position:relative; isolation:isolate; display:flex; flex-direction:column;align-items:center;
+  max-width:min(1130px,100%); margin:0 auto;
+}
+.welcome-copy h1 {
+  position:relative; margin:0; font-size:clamp(4.5rem,15.2vw,13.3rem);
+  font-weight:400; line-height:.97; letter-spacing:-.075em; color:#f8eaca;
+  text-shadow:0 0 35px #f8eaca42,0 0 80px #a5e5ae38;
+  animation:hero-title-in .95s cubic-bezier(.16,1,.3,1) both;
+}
+.welcome-copy h1::after {
+  content:""; position:absolute; inset:-15% -14%; z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse,#d2e8ad29 0%,#8cba7a13 34%,transparent 70%);
+  animation:hero-aura 5.2s ease-in-out infinite alternate;
+}
+.welcome-copy p {
+  margin:clamp(25px,4vh,42px) 0 clamp(29px,5vh,50px);
+  font-size:clamp(1.05rem,2.4vw,1.52rem);
+  color:#e0e3ce; letter-spacing:.02em; text-wrap:balance;
+  animation:hero-enter .8s .14s cubic-bezier(.16,1,.3,1) both;
+}
+.welcome-copy .entry-actions {
+  flex-direction:column;align-items:center;gap:25px; width:100%;
+  animation:hero-enter .8s .24s cubic-bezier(.16,1,.3,1) both;
+}
+#skip-intro {
+  position:relative; isolation:isolate;
+  width:min(340px,88%);min-height:100px;
+  padding:23px 42px; border-radius:47% 54% 43% 46% / 52% 43% 56% 45%;
+  border:1px solid #fff4d3; font-size:clamp(1.35rem,2.8vw,1.8rem);
+  letter-spacing:.015em; font-weight:750;
+  color:#182419; background:radial-gradient(ellipse at 43% 20%,#fff5d4,#edcf91 55%,#c9a265 100%);
+  box-shadow:0 0 34px #eed5954d,0 9px 35px #040e0c8c,inset 0 1px 5px #fff5da;
+  animation:hero-breathe 4s cubic-bezier(.45,0,.55,1) infinite;
+}
+#skip-intro::before {
+  position:absolute; content:""; inset:-11px -15px; border-radius:inherit; border:1px solid #edcc8c72;
+  opacity:.75; pointer-events:none; animation:hero-halo 4s cubic-bezier(.45,0,.55,1) infinite;
+}
+#skip-intro::after {
+  inset:-22px -31px; border:1px solid #ceb77d40; border-radius:inherit;
+  animation:hero-halo 4s .5s ease-in-out infinite;
+}
+#skip-intro:hover:not(:disabled),#skip-intro:focus-visible {
+  background:radial-gradient(ellipse at 45% 20%,#fff8df,#f7dca3 65%,#ddba7d);
+  box-shadow:0 0 48px #eed59585,0 9px 35px #040e0c8c;
+  animation-play-state:paused;
+}
+#skip-intro:active { scale:.97; }
+#show-rules {
+  padding:10px 24px; color:#e0d4b8; font-weight:550;
+  background:#13231b9e; border-color:#81907670; border-radius:50px;
+}
+#show-rules:hover { background:#2b3c2b; border-color:#c3b991; }
+.hero-lights {
+  position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0; opacity:0;
+  transition:opacity .4s ease;
+}
+.intro[data-stage="welcome"] .hero-lights { opacity:1; }
+.hero-light {
+  position:absolute; width:var(--size); height:var(--size); border-radius:50%;
+  left:var(--x); top:var(--y); background:var(--color);
+  box-shadow:0 0 9px 3px var(--color),0 0 35px 7px color-mix(in srgb,var(--color) 40%,transparent);
+  animation:hero-particle var(--d) var(--delay) ease-in-out infinite;
+  opacity:.15;
+}
+@keyframes hero-particle {
+  0%,100% { transform:translate3d(0,0,0) scale(.65);opacity:.15; }
+  45% { transform:translate3d(var(--dx),var(--dy),0) scale(1.2);opacity:.88; }
+  75% { opacity:.45; }
+}
+@keyframes hero-title-in { from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)} }
+@keyframes hero-enter { from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)} }
+@keyframes hero-aura { from{opacity:.42;transform:scale(.94)}to{opacity:1;transform:scale(1.08)} }
+@keyframes hero-breathe { 0%,100%{transform:scale(1)}50%{transform:scale(1.038)} }
+@keyframes hero-halo { 0%,100%{transform:scale(.99);opacity:.22}50%{transform:scale(1.045);opacity:.9} }
+.music-control {
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.86rem; padding:10px 14px; background:#14241bd9;
+  color:#e1d3ac; border:1px solid #87795c99; border-radius:7px;
+}
+.music-control svg { width:17px;height:17px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round; }
+#intro-music { position:absolute; top:20px; left:20px; z-index:5; }
+:root[data-motion="paused"] .hero-light,:root[data-motion="paused"] #skip-intro,:root[data-motion="paused"] #skip-intro::before,:root[data-motion="paused"] #skip-intro::after,:root[data-motion="paused"] .welcome-copy h1::after { animation:none; }
+:root[data-motion="paused"] .welcome-copy h1,:root[data-motion="paused"] .welcome-copy p,:root[data-motion="paused"] .welcome-copy .entry-actions { animation:none; }
+@media(max-width:700px) {
+ main:has(#intro:not([hidden])[data-stage="welcome"]) {width:calc(100% - 16px);padding:8px 0;}
+ .intro[data-stage="welcome"] { min-height:calc(100svh - 16px);border-radius:20px; }
+ .intro[data-stage="welcome"] .intro-body {padding:85px 15px 65px;}
+ .welcome-copy h1 {font-size:clamp(4rem,16.9vw,8rem);letter-spacing:-.07em;}
+ #skip-intro {min-height:83px;width:min(280px,86%);padding:17px 23px;}
+ #intro-music {top:12px;left:12px;padding:8px 9px;font-size:.74rem;gap:5px;}
+ .question-library-link {font-size:.74rem;}
+ .hero-light:nth-child(2n) {display:none;}
+}
+@media(max-height:500px) and (min-width:701px) {
+ .welcome-copy h1 {font-size:clamp(4.5rem,12vw,8rem)}
+ .intro[data-stage="welcome"] .intro-body { padding:65px 20px 30px;}
+ .welcome-copy p { margin:16px 0 24px;}
+ #skip-intro {min-height:72px;padding:13px 32px;}
+ .welcome-copy .entry-actions {gap:16px;}
+}
+
 </style>
 </head>
 <body>
 <main>
 <section id="intro" class="intro" data-stage="welcome">
+  <button class="music-control" id="intro-music" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18c0 1.65-1.6 3-3.5 3S2 20 2 18.5 3.6 16 5.5 16 9 16.4 9 18Zm12-2c0 1.65-1.6 3-3.5 3S14 18 14 16.5 15.6 14 17.5 14 21 14.4 21 16Z"/></svg><span>Spustit hudbu</span></button>
   <a class="question-library-link" href="questions.html">Přehled otázek <span aria-hidden="true">↗</span></a>
   <div class="intro-art" id="intro-art" aria-hidden="true">
     <canvas id="network" aria-hidden="true"></canvas>
   </div>
+  <div class="hero-lights" aria-hidden="true"><i class="hero-light" style="--x:82.0%;--y:44.2%;--size:3.6px;--color:#eddb99;--d:7.5s;--delay:-1.2s;--dx:-11px;--dy:-26px"></i><i class="hero-light" style="--x:89.5%;--y:51.0%;--size:2.0px;--color:#91d9ad;--d:5.0s;--delay:-3.6s;--dx:20px;--dy:11px"></i><i class="hero-light" style="--x:78.5%;--y:60.0%;--size:3.2px;--color:#91d9ad;--d:6.9s;--delay:-2.3s;--dx:-17px;--dy:19px"></i><i class="hero-light" style="--x:78.3%;--y:73.3%;--size:2.3px;--color:#eddb99;--d:4.7s;--delay:-0.7s;--dx:18px;--dy:-22px"></i><i class="hero-light" style="--x:66.3%;--y:73.4%;--size:4.9px;--color:#91d9ad;--d:4.6s;--delay:-2.7s;--dx:-1px;--dy:23px"></i><i class="hero-light" style="--x:65.4%;--y:81.9%;--size:2.8px;--color:#91d9ad;--d:5.4s;--delay:-0.3s;--dx:7px;--dy:18px"></i><i class="hero-light" style="--x:52.5%;--y:77.9%;--size:2.1px;--color:#eddb99;--d:7.0s;--delay:-5.2s;--dx:6px;--dy:-10px"></i><i class="hero-light" style="--x:39.2%;--y:83.5%;--size:3.9px;--color:#91d9ad;--d:6.6s;--delay:-3.8s;--dx:-11px;--dy:-2px"></i><i class="hero-light" style="--x:34.2%;--y:73.7%;--size:4.1px;--color:#91d9ad;--d:5.7s;--delay:-5.7s;--dx:14px;--dy:-26px"></i><i class="hero-light" style="--x:27.3%;--y:78.0%;--size:2.7px;--color:#eddb99;--d:4.6s;--delay:-5.3s;--dx:6px;--dy:2px"></i><i class="hero-light" style="--x:21.9%;--y:60.8%;--size:3.1px;--color:#91d9ad;--d:5.2s;--delay:-0.8s;--dx:-6px;--dy:19px"></i><i class="hero-light" style="--x:12.4%;--y:58.7%;--size:2.2px;--color:#91d9ad;--d:6.0s;--delay:-0.3s;--dx:5px;--dy:-21px"></i><i class="hero-light" style="--x:18.7%;--y:51.8%;--size:3.9px;--color:#eddb99;--d:7.4s;--delay:-4.3s;--dx:-8px;--dy:8px"></i><i class="hero-light" style="--x:10.1%;--y:42.3%;--size:2.0px;--color:#91d9ad;--d:5.5s;--delay:-4.8s;--dx:5px;--dy:-17px"></i><i class="hero-light" style="--x:21.4%;--y:30.2%;--size:4.5px;--color:#91d9ad;--d:5.5s;--delay:-6.7s;--dx:-9px;--dy:-24px"></i><i class="hero-light" style="--x:17.7%;--y:21.4%;--size:4.6px;--color:#eddb99;--d:6.6s;--delay:-3.8s;--dx:-0px;--dy:-12px"></i><i class="hero-light" style="--x:28.3%;--y:20.7%;--size:3.2px;--color:#91d9ad;--d:6.4s;--delay:-6.6s;--dx:-17px;--dy:-14px"></i><i class="hero-light" style="--x:37.2%;--y:7.1%;--size:4.0px;--color:#91d9ad;--d:4.8s;--delay:-3.1s;--dx:6px;--dy:23px"></i><i class="hero-light" style="--x:40.6%;--y:13.4%;--size:4.7px;--color:#eddb99;--d:7.2s;--delay:-2.0s;--dx:1px;--dy:18px"></i><i class="hero-light" style="--x:49.8%;--y:5.0%;--size:4.1px;--color:#91d9ad;--d:6.5s;--delay:-0.5s;--dx:-9px;--dy:-5px"></i><i class="hero-light" style="--x:57.0%;--y:12.8%;--size:4.8px;--color:#91d9ad;--d:5.4s;--delay:-1.6s;--dx:4px;--dy:2px"></i><i class="hero-light" style="--x:69.8%;--y:10.3%;--size:3.0px;--color:#eddb99;--d:6.2s;--delay:-6.4s;--dx:-17px;--dy:23px"></i><i class="hero-light" style="--x:75.7%;--y:25.3%;--size:4.0px;--color:#91d9ad;--d:7.3s;--delay:-2.7s;--dx:19px;--dy:14px"></i><i class="hero-light" style="--x:85.9%;--y:27.5%;--size:3.3px;--color:#91d9ad;--d:5.3s;--delay:-4.8s;--dx:9px;--dy:-28px"></i><i class="hero-light" style="--x:80.6%;--y:35.2%;--size:3.6px;--color:#eddb99;--d:5.2s;--delay:-0.9s;--dx:-12px;--dy:-27px"></i></div>
   <div class="intro-body">
     <section class="welcome-copy" id="welcome" aria-labelledby="welcome-title">
       <h1 id="welcome-title" tabindex="-1">Synapse</h1>
@@ -817,6 +954,7 @@ button:not(:disabled):active { transform: scale(.975); }
   <header>
     <div><h1>Synapse</h1><p id="game-goal"></p></div>
     <nav class="game-actions" aria-label="Ovládání partie">
+      <button id="game-music" type="button" aria-pressed="false">Hudba: vypnutá</button>
       <button id="sound-toggle" type="button" aria-pressed="true">Zvuk: zapnutý</button>
       <button id="open-settings" type="button">Nastavení</button>
       <button id="open-exit" type="button">Ukončit hru</button>
@@ -876,6 +1014,7 @@ button:not(:disabled):active { transform: scale(.975); }
       </select>
       <p class="muted limit-note" id="limit-note">Při přepnutí na 12 bodů může partie rovnou skončit, pokud už někdo dosáhl limitu.</p>
     </div>
+    <button id="settings-music" type="button" aria-pressed="false">Hudba: vypnutá</button>
     <button id="settings-sound" type="button" aria-pressed="true">Zvuk: zapnutý</button>
     <button id="motion" type="button">Pozastavit animaci</button>
     <div class="entry-actions">
@@ -895,6 +1034,7 @@ button:not(:disabled):active { transform: scale(.975); }
   </form>
 </dialog>
 </main>
+<audio id="soundtrack" loop preload="auto" src="soundtrack.mp3"></audio>
 <script src="questions.js"></script>
 <script>
 'use strict';
@@ -983,6 +1123,70 @@ function toggleSound() {
 document.addEventListener('pointerdown',unlockSound,{passive:true});
 document.addEventListener('keydown',unlockSound,{passive:true});
 syncSound();
+// Original background music. Browsers require a user gesture before playback.
+const soundtrack=byId('soundtrack');
+let musicEnabled=true, musicStarted=false, musicRequestPending=false, musicFailed=false, musicFade=0;
+try { musicEnabled=localStorage.getItem('synapse-music')!=='off'; } catch {}
+const musicButtons=['intro-music','game-music','settings-music'].map(byId);
+function updateMusicUI(){
+  const playing=musicEnabled && !soundtrack.paused;
+  for(const button of musicButtons){
+    const text=musicFailed?'Hudba nedostupná':playing?'Hudba: zapnutá':musicEnabled?'Spustit hudbu':'Hudba: vypnutá';
+    const label=button.querySelector('span')||button;label.textContent=text;
+    button.setAttribute('aria-pressed',String(playing));
+  }
+}
+function musicTarget(){
+  if(!musicEnabled||document.hidden)return 0;
+  if(document.body.classList.contains('question-open'))return .16;
+  return byId('intro').hidden?.32:.54;
+}
+function fadeMusic(){
+  cancelAnimationFrame(musicFade);
+  const target=musicTarget(), from=soundtrack.volume, begin=performance.now();
+  function step(now){
+    const t=Math.min(1,(now-begin)/430);
+    soundtrack.volume=from+(target-from)*(t*t*(3-2*t));
+    if(t<1)musicFade=requestAnimationFrame(step);
+  }
+  musicFade=requestAnimationFrame(step);
+}
+function startMusic(){
+  if(!musicEnabled||musicFailed||document.hidden||musicRequestPending||!soundtrack.paused)return;
+  musicRequestPending=true;
+  soundtrack.volume=musicTarget();
+  soundtrack.play().then(()=>{musicStarted=true;musicRequestPending=false;updateMusicUI();}).catch(error=>{
+    musicRequestPending=false;
+    if(error.name==='NotSupportedError')musicFailed=true;
+    updateMusicUI();
+  });
+}
+function toggleMusic(){
+  if(musicFailed)return;
+  if(musicEnabled && (!soundtrack.paused||musicRequestPending)){
+    musicEnabled=false;soundtrack.pause();
+  }else{
+    musicEnabled=true;startMusic();
+  }
+  try{localStorage.setItem('synapse-music',musicEnabled?'on':'off');}catch{}
+  updateMusicUI();
+}
+for(const button of musicButtons)button.addEventListener('click',toggleMusic);
+function musicGesture(event){
+  if(event.target.closest && event.target.closest('#intro-music,#game-music,#settings-music'))return;
+  startMusic();
+}
+document.addEventListener('pointerdown',musicGesture,{passive:true});
+document.addEventListener('keydown',musicGesture,{passive:true});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)soundtrack.pause();
+  else if(musicStarted)startMusic();
+  updateMusicUI();
+});
+soundtrack.addEventListener('play',updateMusicUI);
+soundtrack.addEventListener('pause',updateMusicUI);
+soundtrack.addEventListener('error',()=>{musicFailed=true;updateMusicUI();});
+updateMusicUI();
 const nodes = areas.map(({ name, position: [x, y], color }) => {
   const item = document.createElement('li');
   item.style.setProperty('--x', x + '%');
@@ -1308,6 +1512,7 @@ function resetQuestionScene() {
   gameScreen.classList.remove('scene-background');
   gameScreen.inert = false;
   document.body.classList.remove('question-open');
+  fadeMusic();
   syncMotion();
   next.hidden = true;
   roundSummary.hidden = true;
@@ -1423,6 +1628,7 @@ async function finishQuestionScene({area,activeNode,playerIndex,passed,message,v
   if(version!==sceneVersion)return;
   turn.hidden=true;
   document.body.classList.remove('question-open');
+  fadeMusic();
   removeSceneEffects();
   if (passed) {
     await flyPoint(activeNode,playerIndex,version);
@@ -1466,6 +1672,7 @@ async function openQuestion() {
   gameScreen.inert=true;
   gameScreen.classList.add('scene-background');
   document.body.classList.add('question-open');
+  fadeMusic();
   syncMotion();
   byId('scene-veil').dataset.visible='true';
   turn.focus({preventScroll:true});
@@ -1655,6 +1862,7 @@ byId('names').addEventListener('submit', event => {
   };
   intro.hidden = true;
   gameScreen.hidden = false;
+  fadeMusic();
   if(shouldMove())animateScene(gameScreen,[{opacity:0},{opacity:1}],{duration:350,easing:'ease-out'});
   renderGoal();
   brain.prepend(canvas);
@@ -1681,6 +1889,7 @@ function returnToIntro(stage) {
   finish.hidden = true;
   gameScreen.hidden = true;
   intro.hidden = false;
+  fadeMusic();
   renderPlayers();
   byId('intro-art').append(canvas);
   showIntroStage(stage);
@@ -2028,9 +2237,42 @@ function paintAnatomy(context, cell, seconds, scale = 1) {
   context.restore();
 }
 
+const heroCells = [
+  [112,98,.94,.18], [273,48,.58,.35], [520,37,.58,.05],
+  [798,70,.83,2.4], [939,166,.80,2.78], [936,369,1.08,-2.62],
+  [757,456,.70,-2.94], [490,470,.46,-2.8], [238,447,.79,-.67],
+  [88,354,1.0,-.52], [37,209,.56,.45], [914,35,.49,1.85]
+].map(([x,y,size,angle],i)=>({...anatomyCells[i],x,y,size,angle}));
+const heroLinks = heroCells.map((cell,i)=>{
+  const to=heroCells[(i+1)%heroCells.length], line=axon(cell,to,(i%2?1:-1)*36);
+  return {...line,period:4.7+(i%4)*.68,phase:i*.71,color:i%3===0?'240, 218, 147':'156, 224, 185'};
+});
+function paintHero(seconds){
+  // Dark center leaves the title legible, with a web of bright axons at the edges.
+  ctx.globalAlpha=.16;ctx.drawImage(plate,0,0,1000,500);ctx.globalAlpha=1;
+  ctx.lineWidth=.9;ctx.strokeStyle='#7fa78d32';
+  heroLinks.forEach(link=>strokeAxon(ctx,link));
+  heroLinks.forEach(link=>paintSignal(link,seconds,link.period,link.phase,link.color,.85));
+  heroCells.forEach(c=>paintAnatomy(ctx,c,seconds,.97));
+  // Gold/green synaptic impulses travelling over a thin halo around the hero.
+  ctx.save();
+  ctx.translate(500,235);
+  ctx.strokeStyle='#a5d6a819';ctx.lineWidth=.8;
+  ctx.beginPath();ctx.ellipse(0,0,390,194,-.015,0,Math.PI*2);ctx.stroke();
+  for(let i=0;i<5;i++){
+    const a=seconds*.16+i*Math.PI*2/5;
+    const x=Math.cos(a)*390,y=Math.sin(a)*194;
+    const g=ctx.createRadialGradient(x,y,0,x,y,14);
+    g.addColorStop(0,'#f0e2acaa');g.addColorStop(.24,'#c7e9ab44');g.addColorStop(1,'#a5e0bb00');
+    ctx.fillStyle=g;dot(ctx,x,y,14);
+    ctx.fillStyle='#ffedb9';dot(ctx,x,y,1.8);
+  }
+  ctx.restore();
+}
 function paintFrame(seconds) {
   ctx.clearRect(0, 0, 1000, 500);
   if (!intro.hidden) {
+    if(intro.dataset.stage==='welcome'){paintHero(seconds);return;}
     ctx.globalAlpha = .15;
     ctx.drawImage(plate, 0, 0, 1000, 500);
     ctx.globalAlpha = 1;
