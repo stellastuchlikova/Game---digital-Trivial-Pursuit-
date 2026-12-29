@@ -505,11 +505,25 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
 @media (prefers-reduced-motion: reduce) {
   .welcome-copy h1 { animation: none; }
 }
+
+.question-library-link {
+  position: absolute; z-index: 4; top: 20px; right: 20px;
+  padding: 10px 15px; border: 1px solid #87795c; border-radius: 7px;
+  background: #19241bec; color: var(--gold); text-decoration: none; font-size: .86rem;
+  display: inline-flex; gap: 8px; align-items: center;
+}
+.question-library-link:hover { border-color: var(--gold); color: var(--ink); }
+.question-library-link:focus-visible { outline: 2px solid #e8c986; outline-offset: 3px; }
+@media (max-width: 560px) {
+  .question-library-link { top: 12px; right: 12px; padding: 8px 11px; }
+}
+
 </style>
 </head>
 <body>
 <main>
 <section id="intro" class="intro" data-stage="welcome">
+  <a class="question-library-link" href="questions.html">Přehled otázek <span aria-hidden="true">↗</span></a>
   <div class="intro-art" id="intro-art" aria-hidden="true">
     <canvas id="network" aria-hidden="true"></canvas>
   </div>
@@ -635,100 +649,17 @@ button:focus-visible, input:focus-visible, h2:focus-visible, .feedback:focus-vis
   </form>
 </dialog>
 </main>
+<script src="questions.js"></script>
 <script>
 'use strict';
 
 const areas = [
-  {
-    name: 'Chemie', position: [34, 24], color: '#ffc997',
-    questions: [
-      ['Jakou značku má kyslík?', ['K', 'O', 'N', 'C'], 1, 'Kyslík má v periodické tabulce značku O.'],
-      ['Který prvek má značku Fe?', ['Fluor', 'Stříbro', 'Železo', 'Vápník'], 2, 'Fe je značka železa a pochází z latinského ferrum.'],
-      ['Který zápis označuje vodu?', ['CO₂', 'NaCl', 'O₂', 'H₂O'], 3, 'Molekula vody se skládá ze dvou atomů vodíku a jednoho atomu kyslíku.'],
-      ["Jak se nazývá kladně nabitý ion?",["Kation","Anion","Izotop","Radikál"],0,"Kation vzniká například ztrátou jednoho nebo více elektronů."],
-      ["Která skupina prvků zahrnuje fluor a chlor?",["Alkalické kovy","Halogeny","Vzácné plyny","Kovy alkalických zemin"],1,"Halogeny patří do 17. skupiny periodické tabulky."],
-      ["Jaký typ vazby vzniká sdílením elektronového páru?",["Iontová vazba","Kovová vazba","Kovalentní vazba","Vodíková vazba"],2,"Při kovalentní vazbě atomy sdílejí jeden nebo více elektronových párů."],
-      ["Jak se nazývá reakce kyseliny s hydroxidem za vzniku soli a vody?",["Polymerace","Hydrolýza","Sublimace","Neutralizace"],3,"Při neutralizaci kyseliny hydroxidem vzniká sůl a voda."],
-      ["Do které skupiny organických sloučenin patří ethanol?",["Alkoholy","Aldehydy","Ketony","Estery"],0,"Ethanol obsahuje hydroxylovou skupinu –OH."],
-      ["Ze kterých základních stavebních jednotek se skládají bílkoviny?",["Nukleotidy","Aminokyseliny","Monosacharidy","Mastné kyseliny"],1,"Aminokyseliny jsou v bílkovinách spojeny peptidovými vazbami."],
-      ["Která metoda odděluje kapaliny na základě rozdílné těkavosti?",["Filtrace","Sedimentace","Destilace","Magnetická separace"],2,"Destilace využívá vypařování a následnou kondenzaci par."]
-    ]
-  },
-  {
-    name: 'Dějepis', position: [66, 24], color: '#ffb9cf',
-    questions: [
-      ['Která starověká civilizace postavila pyramidy v Gíze?', ['Řekové', 'Egypťané', 'Římané', 'Mayové'], 1, 'Pyramidy v Gíze vznikly ve starověkém Egyptě jako královské hrobky.'],
-      ['Kdo byl prvním prezidentem Československa?', ['Václav Havel', 'Edvard Beneš', 'Karel IV.', 'Tomáš Garrigue Masaryk'], 3, 'Tomáš Garrigue Masaryk se stal prezidentem po vzniku Československa v roce 1918.'],
-      ['Která událost roku 1989 vedla k pádu komunistického režimu v Československu?', ['Sametová revoluce', 'Pražské jaro', 'Únor 1948', 'Rozdělení Československa'], 0, 'Sametová revoluce začala v listopadu 1989 a vedla ke změně režimu.'],
-      ["Který typ politického uspořádání vznikl v antických Athénách?",["Absolutní monarchie","Prezidentská republika","Přímá demokracie","Parlamentní monarchie"],2,"Oprávnění athénští občané rozhodovali o veřejných záležitostech přímo."],
-      ["Kdo se stal prvním římským císařem?",["Julius Caesar","Nero","Konstantin Veliký","Augustus"],3,"Augustus zahájil období římského císařství roku 27 př. n. l."],
-      ["Který český panovník založil roku 1348 univerzitu v Praze?",["Karel IV.","Václav II.","Jan Lucemburský","Jiří z Poděbrad"],0,"Pražská univerzita byla založena Karlem IV. roku 1348."],
-      ["Který mír ukončil třicetiletou válku?",["Versailleský mír","Vestfálský mír","Augsburský mír","Utrechtský mír"],1,"Vestfálský mír byl uzavřen roku 1648."],
-      ["Která událost roku 1789 se stala symbolem začátku Velké francouzské revoluce?",["Bitva u Waterloo","Vídeňský kongres","Dobytí Bastily","Vyhlášení pařížské komuny"],2,"Dobytí Bastily v červenci 1789 je symbolem francouzské revoluce."],
-      ["Kterou dohodou z roku 1938 bylo Československo donuceno odstoupit pohraničí Německu?",["Locarnskou dohodou","Postupimskou dohodou","Versailleskou smlouvou","Mnichovskou dohodou"],3,"Mnichovská dohoda vedla k odstoupení československého pohraničí nacistickému Německu."],
-      ["Jak se nazývalo reformní období v Československu v roce 1968?",["Pražské jaro","Normalizace","Sametová revoluce","Národní obrození"],0,"Pražské jaro usilovalo o reformu socialistického režimu."]
-    ]
-  },
-  {
-    name: 'Fyzika', position: [79, 49], color: '#96e9ff',
-    questions: [
-      ['Jak nazýváme sílu, kterou Země přitahuje předměty?', ['Třecí síla', 'Magnetická síla', 'Gravitační síla', 'Vztlaková síla'], 2, 'Gravitační síla přitahuje předměty směrem ke středu Země.'],
-      ['Co měří teploměr?', ['Teplotu', 'Tlak', 'Vlhkost', 'Rychlost'], 0, 'V běžném životě měříme teplotu například ve stupních Celsia.'],
-      ['Co se šíří vzduchem rychleji?', ['Zvuk', 'Světlo', 'Obojí stejně rychle', 'Záleží na hlasitosti zvuku'], 1, 'Při bouřce vidíme blesk dřív, než slyšíme hrom, protože světlo se šíří rychleji.'],
-      ["Jak se nazývá energie, kterou má těleso díky svému pohybu?",["Potenciální energie","Chemická energie","Jaderná energie","Kinetická energie"],3,"Kinetická neboli pohybová energie závisí na hmotnosti a rychlosti tělesa."],
-      ["Který fyzikální zákon vysvětluje vztlakovou sílu působící na těleso v kapalině?",["Archimédův zákon","Ohmův zákon","Hookeův zákon","Pascalův zákon"],0,"Vztlaková síla odpovídá tíze kapaliny vytlačené ponořenou částí tělesa."],
-      ["Jak se nazývá přímá přeměna pevné látky na plyn?",["Kondenzace","Sublimace","Tání","Desublimace"],1,"Při sublimaci látka přechází do plynného skupenství bez kapalné fáze."],
-      ["V jaké jednotce se měří elektrický odpor?",["Volt","Ampér","Ohm","Watt"],2,"Jednotkou elektrického odporu je ohm (Ω)."],
-      ["Který jev způsobuje, že se paprsek světla při šikmém přechodu ze vzduchu do vody odchýlí?",["Odraz světla","Polarizace světla","Interference světla","Lom světla"],3,"Při lomu se mění směr světla při přechodu mezi prostředími s různou rychlostí šíření."],
-      ["Který jev vysvětluje změnu výšky tónu projíždějící sanitky?",["Dopplerův jev","Rezonance","Úplný odraz","Interference"],0,"Při relativním pohybu zdroje a pozorovatele se mění pozorovaná frekvence."],
-      ["Co je světelný rok?",["Jednotka času","Jednotka vzdálenosti","Jednotka rychlosti","Jednotka energie"],1,"Světelný rok je vzdálenost, kterou světlo urazí ve vakuu za jeden rok."]
-    ]
-  },
-  {
-    name: 'Sociální vědy', position: [66, 75], color: '#efb9ff',
-    questions: [
-      ['Kdo v Česku přijímá zákony?', ['Vláda', 'Policie', 'Parlament', 'Ústavní soud'], 2, 'Český Parlament se skládá z Poslanecké sněmovny a Senátu.'],
-      ['Jak se nazývá růst celkové cenové hladiny?', ['Inflace', 'Emigrace', 'Privatizace', 'Globalizace'], 0, 'Při inflaci si za stejnou částku v průměru koupíme méně.'],
-      ['Který obor se zabývá lidským prožíváním a chováním?', ['Geologie', 'Psychologie', 'Astronomie', 'Archeologie'], 1, 'Psychologie zkoumá například emoce, myšlení nebo učení.'],
-      ["Který psycholog je spojován s hierarchií lidských potřeb ve tvaru pyramidy?",["Sigmund Freud","Ivan Pavlov","Carl Gustav Jung","Abraham Maslow"],3,"Maslow popsal hierarchii základních, psychologických a seberozvojových potřeb."],
-      ["Jak se nazývá proces osvojování společenských norem a hodnot?",["Stratifikace","Sekularizace","Socializace","Urbanizace"],2,"Socializací se člověk učí fungovat ve společnosti."],
-      ["Kdo je autorem výroku „Myslím, tedy jsem“?",["Platón","Immanuel Kant","Friedrich Nietzsche","René Descartes"],3,"Descartes je významný představitel novověkého racionalismu."],
-      ["Jak se nazývá státní zřízení, v němž moc panovníka omezuje ústava?",["Konstituční monarchie","Absolutní monarchie","Prezidentská republika","Vojenská diktatura"],0,"V konstituční monarchii je pravomoc panovníka omezena ústavou."],
-      ["Co označuje pojem monopol?",["Trh s jediným kupujícím","Trh s jediným prodávajícím","Trh se dvěma prodávajícími","Trh s mnoha drobnými prodávajícími"],1,"Monopol znamená jediného dodavatele na vymezeném trhu."],
-      ["Která náboženská tradice vychází z učení Siddhárthy Gautamy?",["Hinduismus","Judaismus","Buddhismus","Islám"],2,"Siddhártha Gautama je známý jako Buddha."],
-      ["Jak se nazývá předběžná kontrola nebo potlačování zveřejňovaných informací autoritou?",["Diplomacie","Socializace","Participace","Cenzura"],3,"Cenzura omezuje šíření určitých informací nebo názorů."]
-    ]
-  },
-  {
-    name: 'Biologie', position: [34, 75], color: '#a7f3d0',
-    questions: [
-      ['Jak se nazývá proces, při kterém rostliny využívají světlo k tvorbě cukrů?', ['Dýchání', 'Kvašení', 'Opylování', 'Fotosyntéza'], 3, 'Při fotosyntéze rostliny využívají světlo, vodu a oxid uhličitý.'],
-      ['Který orgán pumpuje krev do těla?', ['Srdce', 'Plíce', 'Játra', 'Žaludek'], 0, 'Srdce pumpuje krev do plic i do zbytku těla.'],
-      ['Která molekula nese dědičnou informaci člověka?', ['Voda', 'DNA', 'Cholesterol', 'Glukóza'], 1, 'DNA obsahuje genetickou informaci předávanou z rodičů na potomky.'],
-      ["Která buněčná organela zajišťuje většinu tvorby ATP při aerobním buněčném dýchání?",["Ribozom","Golgiho aparát","Mitochondrie","Lysozom"],2,"Mitochondrie jsou hlavním místem oxidativní fosforylace v eukaryotické buňce."],
-      ["Který typ buněčného dělení snižuje počet chromozomů na polovinu?",["Mitóza","Binární dělení","Pučení","Meióza"],3,"Meióza umožňuje vznik buněk s polovičním počtem chromozomů."],
-      ["Která část mozku je významná pro koordinaci pohybu a rovnováhu?",["Mozeček","Hypofýza","Hypotalamus","Hipokampus"],0,"Mozeček pomáhá koordinovat pohyby a udržovat rovnováhu."],
-      ["Který hormon pomáhá snižovat hladinu glukózy v krvi?",["Glukagon","Inzulin","Melatonin","Adrenalin"],1,"Inzulin mimo jiné podporuje příjem glukózy některými buňkami."],
-      ["Jak se nazývají krevní buňky přenášející většinu kyslíku?",["Leukocyty","Trombocyty","Erytrocyty","Lymfocyty"],2,"Erytrocyty obsahují hemoglobin, který váže kyslík."],
-      ["Jak se nazývá přenos pylu na bliznu květu?",["Oplození","Klíčení","Transpirace","Opylení"],3,"U krytosemenných rostlin se při opylení pyl dostává na bliznu."],
-      ["Jak se nazývá soužití, z něhož mají oba organismy prospěch?",["Mutualismus","Parazitismus","Predace","Konkurence"],0,"Mutualismus je vztah výhodný pro oba zúčastněné organismy."]
-    ]
-  },
-  {
-    name: 'Zeměpis', position: [21, 49], color: '#ffe49a',
-    questions: [
-      ['Který oceán je největší?', ['Atlantský', 'Indický', 'Tichý', 'Severní ledový'], 2, 'Tichý oceán je největší oceán podle rozlohy.'],
-      ['Co rozděluje Zemi na severní a jižní polokouli?', ['Rovník', 'Nultý poledník', 'Obratník Raka', 'Severní polární kruh'], 0, 'Rovník má zeměpisnou šířku 0°.'],
-      ['Ve kterém pohoří leží Sněžka?', ['V Jeseníkách', 'V Beskydech', 'Na Šumavě', 'V Krkonoších'], 3, 'Sněžka leží v Krkonoších na česko-polské hranici.'],
-      ["Jak se nazývá svrchní pevný obal Země tvořený kůrou a částí svrchního pláště?",["Hydrosféra","Litosféra","Atmosféra","Astenosféra"],1,"Litosféra je rozčleněna na litosférické desky."],
-      ["Ve které vrstvě atmosféry probíhá většina běžných projevů počasí?",["Troposféra","Stratosféra","Mezosféra","Termosféra"],0,"Troposféra je nejnižší vrstva atmosféry."],
-      ["Který průliv odděluje Evropu od Afriky u západního vstupu do Středozemního moře?",["Beringův průliv","Gibraltarský průliv","Bospor","Doverský průliv"],1,"Gibraltarský průliv leží mezi Pyrenejským poloostrovem a severní Afrikou."],
-      ["Ve kterém biomu severní polokoule převažují jehličnaté lesy?",["Tundra","Savana","Tajga","Step"],2,"Tajga je pás boreálních lesů v chladných oblastech severní polokoule."],
-      ["Jak se nazývá růst podílu městského obyvatelstva?",["Industrializace","Emigrace","Desertifikace","Urbanizace"],3,"Urbanizace zahrnuje růst podílu obyvatel žijících ve městech."],
-      ["Do kterého základního sektoru hospodářství patří zemědělství a těžba surovin?",["Sekundární sektor","Primární sektor","Terciární sektor","Kvartérní sektor"],1,"Primární sektor získává suroviny a produkty přímo z přírody."],
-      ["Které město je hlavním městem Kanady?",["Toronto","Vancouver","Ottawa","Montréal"],2,"Ottawa leží v provincii Ontario."]
-    ]
-  }
+  { name: 'Chemie', position: [34, 24], color: '#ffc997', questions: QUESTION_BANK['Chemie'] },
+  { name: 'Dějepis', position: [66, 24], color: '#ffb9cf', questions: QUESTION_BANK['Dějepis'] },
+  { name: 'Fyzika', position: [79, 49], color: '#96e9ff', questions: QUESTION_BANK['Fyzika'] },
+  { name: 'Sociální vědy', position: [66, 75], color: '#efb9ff', questions: QUESTION_BANK['Sociální vědy'] },
+  { name: 'Biologie', position: [34, 75], color: '#a7f3d0', questions: QUESTION_BANK['Biologie'] },
+  { name: 'Zeměpis', position: [21, 49], color: '#ffe49a', questions: QUESTION_BANK['Zeměpis'] }
 ];
 const questionSeconds = 30;
 const quickLimit = 12;
@@ -978,23 +909,55 @@ function drawArea() {
   }
 }
 
+// Each player shares the same shuffled deck for a subject; no duplicate question
+// is drawn until all 100 questions in that subject have been used.
+const firstQuestionKey = 'synapse-first-questions-v1';
+function readPreviousFirstQuestions() {
+  try {
+    return JSON.parse(localStorage.getItem(firstQuestionKey) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+function createDecks() {
+  const previous = readPreviousFirstQuestions();
+  return areas.map(area => {
+    const remaining = shuffle(area.questions);
+    if (remaining.length > 1 && remaining.at(-1)[0] === previous[area.name]) {
+      remaining.unshift(remaining.pop());
+    }
+    return { remaining, last: null, firstDrawn: false };
+  });
+}
 function drawQuestion(position) {
+  const area = areas[position];
   const deck = game.decks[position];
   if (!deck.remaining.length) {
-    deck.remaining = shuffle(areas[position].questions);
-    if (deck.remaining.at(-1) === deck.last) {
+    deck.remaining = shuffle(area.questions);
+    if (deck.remaining.length > 1 && deck.remaining.at(-1) === deck.last) {
       deck.remaining.unshift(deck.remaining.pop());
     }
   }
   deck.last = deck.remaining.pop();
-  return deck.last;
+  if (!deck.firstDrawn) {
+    deck.firstDrawn = true;
+    try {
+      const firstQuestions = readPreviousFirstQuestions();
+      firstQuestions[area.name] = deck.last[0];
+      localStorage.setItem(firstQuestionKey, JSON.stringify(firstQuestions));
+    } catch { /* The game remains playable when browser storage is blocked. */ }
+  }
+  // Also shuffle the options, keeping the correct answer tied to its new index.
+  const [prompt, options, correct] = deck.last;
+  const order = shuffle(options.map((_, index) => index));
+  return [prompt, order.map(index => options[index]), order.indexOf(correct)];
 }
 
 function openQuestion() {
   const player = game.players[game.active];
   const activeNode = nodes[player.position].label;
 
-  const [prompt, options, correct, explanation] = drawQuestion(player.position);
+  const [prompt, options, correct] = drawQuestion(player.position);
   waiting.hidden = true;
   turn.hidden = false;
   feedback.hidden = true;
@@ -1040,7 +1003,7 @@ function openQuestion() {
     const message = expired
       ? `Čas vypršel. Správná odpověď je ${options[correct]}.`
       : passed ? 'Správně, +1 bod.' : `Bez bodu. Správná odpověď je ${options[correct]}.`;
-    feedback.textContent = `${message} ${explanation}`;
+    feedback.textContent = message;
     feedback.hidden = false;
     next.textContent = player.score === game.limit ? 'Zobrazit výsledek' : 'Další tah';
     next.hidden = false;
@@ -1059,7 +1022,7 @@ function openQuestion() {
     button.type = 'button';
     button.className = 'answer';
     const letter = document.createElement('b');
-    letter.textContent = String(index + 1);
+    letter.textContent = "ABCD"[index];
     button.append(letter, document.createTextNode(option));
     button.onclick = () => settle(index);
     return button;
@@ -1098,8 +1061,12 @@ document.addEventListener('keydown', event => {
     next.click();
     return;
   }
-  if (event.key.length === 1 && '1234'.includes(event.key)) {
-    const button = answerList.children[Number(event.key) - 1];
+  const key = event.key.toUpperCase();
+  const answerIndex = key.length === 1
+    ? ('ABCD'.includes(key) ? 'ABCD'.indexOf(key) : '1234'.indexOf(key))
+    : -1;
+  if (answerIndex !== -1) {
+    const button = answerList.children[answerIndex];
     if (button && !button.disabled) {
       event.preventDefault();
       button.click();
@@ -1132,7 +1099,7 @@ byId('names').addEventListener('submit', event => {
       score: 0,
       solved: new Set()
     })),
-    decks: areas.map(() => ({ remaining: [], last: null })),
+    decks: createDecks(),
     active: 0,
     limit: selectedLimit,
     firstAtQuickLimit: null

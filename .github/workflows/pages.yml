@@ -29,7 +29,10 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Stage the game
-        run: install -D index.html _site/index.html
+        run: |
+          install -D index.html _site/index.html
+          install -D questions.html _site/questions.html
+          install -D questions.js _site/questions.js
       - name: Upload the game
         uses: actions/upload-pages-artifact@v4
         with:
