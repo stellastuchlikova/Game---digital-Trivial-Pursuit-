@@ -1029,7 +1029,7 @@ main:has(.game-view:not([hidden])) {
   box-shadow:0 12px 45px #04090665;
 }
 .game-view .map-heading {
-  position:relative; display:grid; justify-items:center; align-content:center;
+  position:relative; display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:center; align-content:center;
   text-align:center; gap:5px; padding:17px 66px 5px;
   border:0; min-height:95px; z-index:2;
 }
