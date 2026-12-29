@@ -1012,6 +1012,146 @@ main:has(#intro:not([hidden])) {width:min(1640px,calc(100% - 32px));padding:16px
  .cta-pulse:not(#skip-intro),.cta-pulse:not(#skip-intro)::after {animation:none!important;}
 }
 
+/* The brain itself is the game board: no separate page header or map caption. */
+main:has(.game-view:not([hidden])) {
+  width:calc(100% - 24px);max-width:none;padding:12px 0;
+}
+.game-view {gap:0;min-height:calc(100dvh - 24px);}
+.game-view .workspace {
+  grid-template-columns:minmax(0,1fr) clamp(270px,23vw,365px);
+  gap:12px;align-items:stretch;
+}
+.game-view .map {
+  position:relative; isolation:isolate; display:grid;
+  grid-template-rows:auto minmax(0,1fr); min-width:0;
+  background:radial-gradient(ellipse at 50% 49%,#243d32,#101d17 70%,#0d1611);
+  border:1px solid #71826875; border-radius:22px;
+  box-shadow:0 12px 45px #04090665;
+}
+.game-view .map-heading {
+  position:relative; display:grid; justify-items:center; align-content:center;
+  text-align:center; gap:5px; padding:17px 66px 5px;
+  border:0; min-height:95px; z-index:2;
+}
+.game-view .map-heading h1 {
+  margin:0; font-size:clamp(2.6rem,4.2vw,4.8rem);
+  line-height:.97; color:#f7ecd0; letter-spacing:-.06em;
+  text-shadow:0 0 25px #e1d5a92a;
+}
+.game-view .map-heading p {margin:0;color:#c3cab9;font-size:clamp(.72rem,1vw,.91rem);line-height:1.35;}
+.game-view .brain {min-height:0;height:100%;background:transparent;}
+.game-view .brain::before {opacity:.55;}
+.game-view .node {
+  width:clamp(91px,12vw,160px); min-height:57px;
+  font-size:clamp(.76rem,1.22vw,1.06rem);
+}
+/* All settings are in a single icon, accessible on the board and question screen. */
+.gear-button {
+  display:grid; place-items:center; position:relative;
+  border:1px solid #8a9b79a0;border-radius:44% 49% 42% 52% / 49% 48% 52% 43%;
+  height:48px;width:48px;padding:0; color:#e4d3a6;
+  background:radial-gradient(ellipse at 35% 20%,#2d4435,#18291e);
+  box-shadow:0 4px 13px #050d0860;
+  transition:background .2s,border .2s,transform .25s var(--ease-out);
+}
+.gear-button svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--ease-out);}
+.gear-button:hover:not(:disabled) {background:#354a36;border-color:#e1c58d;}
+.gear-button:hover svg {transform:rotate(32deg);}
+#open-settings {position:absolute;right:17px;top:17px;}
+.scene-actions {position:absolute;right:15px;top:15px;}
+.scene-actions .gear-button {padding:0;width:42px;height:42px;}
+.scene-actions .gear-button svg {width:21px;height:21px;}
+/* One centered scoreboard/control panel instead of loose cards aligned to the top. */
+.game-sidebar {
+  display:flex; flex-direction:column;justify-content:safe center;
+  align-items:center;position:relative; min-width:0;min-height:0;gap:0;
+  padding:clamp(14px,1.55vw,24px);
+  background:radial-gradient(ellipse at 50% 28%,#223429,#141e17 70%,#101812);
+  border:1px solid #677b6278; border-radius:22px;
+  box-shadow:0 12px 36px #050b0860;overflow-y:auto;
+}
+.sidebar-core {display:flex;flex-direction:column;gap:16px;width:100%;max-width:360px;flex-shrink:0;margin-block:auto;}
+.game-view .positions {display:grid;grid-template-columns:1fr;gap:12px;width:100%;}
+.game-view .player-score {
+  display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto;
+  justify-items:center;align-content:center;gap:4px;
+  text-align:center;min-height:142px;padding:14px 15px 16px;
+  border-radius:24px 29px 21px 26px / 23px 24px 27px 22px;
+}
+.game-view .player-score[data-player="2"] {border-radius:29px 24px 26px 21px / 24px 23px 22px 27px;}
+.game-view .score-meta {grid-column:1;grid-row:1;justify-content:center;gap:7px;min-height:20px;flex-wrap:wrap;}
+.score-meta .leader-tag {margin:0;color:#f8df99;}
+.score-meta .leader-tag:not(:empty)::before {content:"· ";color:#f8df99;}
+.game-view .player-score .player-name {grid-column:1;grid-row:2;font-size:1.16rem;font-weight:650;}
+.game-view .player-score .points {grid-column:1;grid-row:3;justify-content:center;align-items:baseline;gap:4px;}
+.game-view .score-value {font-size:clamp(2.6rem,4vw,3.8rem);line-height:.95;}
+.game-view .score-limit {font-size:.84rem;}
+.game-view .player-score .player-area {grid-column:1;grid-row:4;font-size:.73rem;line-height:1.15;}
+.game-view .score-track {grid-column:1;grid-row:5;width:100%;margin-top:9px;}
+.game-view .score-race {color:#dcdfd0;grid-column:1/-1;min-height:19px;font-size:.82rem;}
+.game-view .game-panel {width:100%;min-height:149px;overflow:visible;}
+.game-view .waiting,.game-view #finish {
+  display:grid;justify-items:center;align-content:center;
+  text-align:center;min-height:145px;border-radius:21px 29px 23px 24px;
+  border-color:#81937372;background:radial-gradient(ellipse at 50% 15%,#27392b,#18231b 77%);
+  box-shadow:none;padding:17px 14px!important;
+}
+.game-view .waiting .status {font-size:.98rem;line-height:1.35;}
+.game-view #round-summary {font-size:.88rem;text-align:center;line-height:1.42;}
+.game-view #draw-area,.game-view #next,.game-view #restart {width:94%;min-height:62px;}
+.game-view #finish h2 {overflow-wrap:anywhere;}
+/* Settings are grouped inside the existing pause dialog. */
+.settings-options {display:grid;gap:9px;margin:17px 0;}
+.settings-options button {display:block;width:100%;text-align:left;padding:12px 16px;border-radius:18px 22px 17px 20px;min-height:44px;background:#1f3025;}
+.settings-options button:hover:not(:disabled) {background:#304536;}
+.settings-options button[aria-pressed="true"] {border-color:#a8c09890;}
+.settings-options #open-exit {color:#f0b5ac;border-color:#a66b62a0;background:#332522;}
+.settings-options #open-exit:hover {background:#49312d;}
+.settings-dialog .entry-actions {justify-content:center;}
+.settings-dialog .entry-actions button:not(.primary) {border-radius:24px 29px 22px 25px;}
+@media (min-width:850px) and (max-height:730px) {
+  .game-view .map-heading {min-height:79px;padding-top:12px;}
+  #open-settings {top:13px;right:13px;}
+  .game-view .player-score {padding:11px 12px;min-height:119px;gap:3px;}
+  .game-view .score-value {font-size:2.7rem;}
+  .game-view .positions {gap:8px;}
+  .sidebar-core {gap:11px;}
+  .game-view .game-panel,.game-view .waiting {min-height:120px;}
+  .game-view #draw-area,.game-view #next {min-height:54px;}
+}
+@media (min-width:850px) and (max-height:609px) {
+  .game-view {height:auto;}
+  .game-view .brain {min-height:350px;}
+}
+@media (max-width:849px) {
+  main:has(.game-view:not([hidden])) {width:calc(100% - 16px);padding:8px 0;}
+  .game-view .workspace {grid-template-columns:1fr;gap:10px;}
+  .game-view .map {border-radius:18px;grid-template-rows:auto auto;}
+  .game-view .map-heading {min-height:77px;padding:12px 52px 4px;}
+  .game-view .map-heading h1 {font-size:clamp(2.6rem,8vw,3.6rem);}
+  .game-view .brain {height:clamp(265px,62vw,460px);}
+  .game-view .node {width:clamp(70px,18vw,135px);min-height:46px;font-size:clamp(.69rem,2.1vw,.95rem);}
+  #open-settings {right:10px;top:11px;width:40px;height:40px;}
+  #open-settings svg {width:20px;height:20px;}
+  .game-sidebar {overflow:visible;border-radius:18px;padding:14px;}
+  .sidebar-core {max-width:600px;gap:10px;}
+  .game-view .positions {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .game-view .player-score {min-height:110px;padding:10px 9px;gap:3px;}
+  .game-view .score-value {font-size:2.55rem;}
+  .game-view .score-meta {font-size:.7rem;}
+  .game-view .score-meta .leader-tag {display:none;}
+  .game-view .player-score .player-name {font-size:1rem;}
+  .game-view .game-panel,.game-view .waiting {min-height:100px;}
+  .game-view #draw-area,.game-view #next {max-width:310px;min-height:55px;}
+}
+@media(max-width:720px) {
+  .scene-actions {position:static;margin-left:auto;}
+  .scene-actions .gear-button {width:37px;height:37px;}
+  .scene-actions .gear-button svg {width:19px;height:19px;}
+}
+@media(prefers-reduced-motion:reduce) {.gear-button svg {transition:none;}}
+:root[data-motion="paused"] .gear-button svg {transition:none;}
+
 </style>
 </head>
 <body>
@@ -1076,21 +1216,17 @@ main:has(#intro:not([hidden])) {width:min(1640px,calc(100% - 32px));padding:16px
   </div>
 </section>
 <div id="game-screen" class="game-view" hidden>
-  <header>
-    <div><h1>Synapse</h1><p id="game-goal"></p></div>
-    <nav class="game-actions" aria-label="Ovládání partie">
-      <button id="game-music" type="button" aria-pressed="false">Hudba: vypnutá</button>
-      <button id="sound-toggle" type="button" aria-pressed="true">Zvuk: zapnutý</button>
-      <button id="open-settings" type="button">Nastavení</button>
-      <button id="open-exit" type="button">Ukončit hru</button>
-    </nav>
-  </header>
   <div class="workspace">
     <section class="map" aria-labelledby="map-title">
-      <div class="map-heading"><h2 id="map-title">Mapa mozku</h2></div>
+      <div class="map-heading">
+        <h1 id="map-title">Synapse</h1>
+        <p id="game-goal"></p>
+        <button class="gear-button" id="open-settings" type="button" aria-label="Nastavení hry" title="Nastavení hry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.5 2-.6 2.7a8.1 8.1 0 0 0-1.6.9L4.6 4.8l-2.1 3.7 2 1.9a8.4 8.4 0 0 0 0 1.9l-2 2 2.1 3.7 2.7-.8c.5.4 1 .7 1.6.9l.6 2.7h5l.6-2.7c.6-.2 1.1-.5 1.6-.9l2.7.8 2.1-3.7-2-2a8.4 8.4 0 0 0 0-1.9l2-1.9-2.1-3.7-2.7.8a8.1 8.1 0 0 0-1.6-.9L14.5 2Z" transform="translate(0 .6) scale(1 .99)"/></svg></button>
+      </div>
       <div class="brain"><ul id="route" aria-label="Vědomostní oblasti"></ul></div>
     </section>
     <aside class="game-sidebar" aria-label="Skóre a aktuální tah">
+      <div class="sidebar-core">
       <section class="positions" id="positions" aria-label="Skóre a postup hráčů" aria-live="polite" hidden></section>
       <div class="game-panel">
         <section class="card waiting" id="waiting">
@@ -1104,6 +1240,7 @@ main:has(#intro:not([hidden])) {width:min(1640px,calc(100% - 32px));padding:16px
   <p id="result-detail" class="muted"></p>
   <button class="primary" id="restart" type="button">Nová partie</button>
 </section>
+      </div>
       </div>
     </aside>
   </div>
@@ -1122,8 +1259,7 @@ main:has(#intro:not([hidden])) {width:min(1640px,calc(100% - 32px));padding:16px
       <p class="timer-label">Zbývající čas</p>
       <div class="clock" id="clock" role="timer" aria-label="Zbývající čas" aria-live="off"><svg class="clock-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="clock-track" cx="50" cy="50" r="44"/><circle class="clock-meter" id="clock-meter" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg><span class="clock-label"><span id="clock-label">30</span><small>s</small></span></div>
       <div class="scene-actions" id="scene-actions" hidden>
-        <button id="scene-settings" type="button">Nastavení</button>
-        <button id="scene-exit" type="button">Ukončit hru</button>
+        <button class="gear-button" id="scene-settings" type="button" aria-label="Nastavení hry" title="Nastavení hry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m9.5 2-.6 2.7a8.1 8.1 0 0 0-1.6.9L4.6 4.8l-2.1 3.7 2 1.9a8.4 8.4 0 0 0 0 1.9l-2 2 2.1 3.7 2.7-.8c.5.4 1 .7 1.6.9l.6 2.7h5l.6-2.7c.6-.2 1.1-.5 1.6-.9l2.7.8 2.1-3.7-2-2a8.4 8.4 0 0 0 0-1.9l2-1.9-2.1-3.7-2.7.8a8.1 8.1 0 0 0-1.6-.9L14.5 2Z" transform="translate(0 .6) scale(1 .99)"/></svg></button>
       </div>
     </aside>
   </div>
@@ -1139,9 +1275,12 @@ main:has(#intro:not([hidden])) {width:min(1640px,calc(100% - 32px));padding:16px
       </select>
       <p class="muted limit-note" id="limit-note">Při přepnutí na 12 bodů může partie rovnou skončit, pokud už někdo dosáhl limitu.</p>
     </div>
-    <button id="settings-music" type="button" aria-pressed="false">Hudba: vypnutá</button>
-    <button id="settings-sound" type="button" aria-pressed="true">Zvuk: zapnutý</button>
-    <button id="motion" type="button">Pozastavit animaci</button>
+    <div class="settings-options">
+      <button id="settings-music" type="button" aria-pressed="false">Hudba: vypnutá</button>
+      <button id="settings-sound" type="button" aria-pressed="true">Zvuk: zapnutý</button>
+      <button id="motion" type="button">Pozastavit animaci</button>
+      <button id="open-exit" type="button">Ukončit hru</button>
+    </div>
     <div class="entry-actions">
       <button type="submit" value="back">Zpět do hry</button>
       <button id="apply-limit" class="primary" type="submit" value="apply">Použít délku</button>
@@ -1232,7 +1371,7 @@ function beep(cue,step=0) {
   if(cue==='start') tone(210,690,.30,.12,'sine');
 }
 function syncSound() {
-  ['sound-toggle','settings-sound'].forEach(id=>{
+  ['settings-sound'].forEach(id=>{
     const button=byId(id);button.textContent=soundEnabled?'Zvuk: zapnutý':'Zvuk: vypnutý';
     button.setAttribute('aria-pressed',String(soundEnabled));
   });
@@ -1244,7 +1383,7 @@ function toggleSound() {
   syncSound();
   if(soundEnabled){unlockSound();beep('lock');}
 }
-['sound-toggle','settings-sound'].forEach(id=>byId(id).addEventListener('click',toggleSound));
+['settings-sound'].forEach(id=>byId(id).addEventListener('click',toggleSound));
 document.addEventListener('pointerdown',unlockSound,{passive:true});
 document.addEventListener('keydown',unlockSound,{passive:true});
 syncSound();
@@ -1252,7 +1391,7 @@ syncSound();
 const soundtrack=byId('soundtrack');
 let musicEnabled=true, musicRequestPending=false, musicFailed=false, musicFade=0, musicAttempt=0;
 try { musicEnabled=localStorage.getItem('synapse-music')!=='off'; } catch {}
-const musicButtons=['intro-music','game-music','settings-music'].map(byId);
+const musicButtons=['intro-music','settings-music'].map(byId);
 function updateMusicUI(){
   const enabled=musicEnabled&&!musicFailed;
   for(const button of musicButtons){
@@ -1316,7 +1455,7 @@ function toggleMusic(){
 }
 for(const button of musicButtons)button.addEventListener('click',toggleMusic);
 function musicGesture(event){
-  if(event.target.closest && event.target.closest('#intro-music,#game-music,#settings-music'))return;
+  if(event.target.closest && event.target.closest('#intro-music,#settings-music'))return;
   startMusic();
 }
 document.addEventListener('pointerdown',musicGesture,{passive:true});
@@ -2062,6 +2201,7 @@ function openSettings() {
 }
 
 function closeSettings() {
+  if(settings.returnValue==='exit-request')return;
   if (settings.returnValue === 'apply' && !byId('apply-limit').hidden) {
     game.limit = Number(byId('match-limit').value);
     renderGoal();
@@ -2083,12 +2223,16 @@ function openGameDialog(dialog) {
 byId('restart').addEventListener('click', () => returnToIntro('modes'));
 byId('open-settings').addEventListener('click', openSettings);
 byId('scene-settings').addEventListener('click', openSettings);
-byId('open-exit').addEventListener('click', () => openGameDialog(exitGame));
-byId('scene-exit').addEventListener('click', () => openGameDialog(exitGame));
+byId('open-exit').addEventListener('click', () => {
+  // The timer is already paused by settings. Keep it paused through confirmation.
+  settings.close('exit-request');
+  exitGame.returnValue='';
+  exitGame.showModal();
+});
 settings.addEventListener('close', closeSettings);
 exitGame.addEventListener('close', () => {
   if (exitGame.returnValue === 'exit') returnToIntro('welcome');
-  else turnClock?.resume();
+  else {turnClock?.resume();byId(turn.hidden?'open-settings':'scene-settings').focus({preventScroll:true});}
 });
 
 const brain = document.querySelector('.brain');
