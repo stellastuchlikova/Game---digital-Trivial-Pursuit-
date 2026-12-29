@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Přehled otázek · Synapse</title>
+<style>
+:root { color-scheme: dark; font-family: system-ui, sans-serif; --ink:#f3eddf; --muted:#bebdb2; --gold:#d2b88a; --border:#514a3c; --panel:#151a16; --mint:#b6e2c7; color:var(--ink); background:#101310; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 42% 0%, #232d23, transparent 56%), #101310; }
+main { width:min(1120px, calc(100% - 48px)); margin:auto; padding:34px 0 64px; }
+header { display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:19px; margin-bottom:30px; }
+.brand { font:400 2.2rem Georgia,serif; color:var(--ink); text-decoration:none; letter-spacing:-.04em; }
+a { color:inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline:2px solid #e8c986; outline-offset:3px; }
+.back { text-decoration:none; display:inline-flex; gap:8px; align-items:center; padding:10px 14px; border:1px solid #6b604a; border-radius:7px; color:var(--gold); background:#232b20; font-size:.9rem; }
+.back:hover { background:#333d2e; }
+h1,h2 { font-family:Georgia,'Times New Roman',serif; font-weight:400; margin:0; }
+h1 { font-size:clamp(2.2rem,5vw,4.2rem); line-height:1.04; letter-spacing:-.045em; }
+h2 { font-size:1.5rem; }
+p { line-height:1.55; }
+.muted { color:var(--muted); }
+.introduction { margin:12px 0 28px; }
+.categories { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.category { --accent:var(--gold); border:1px solid var(--border); background:linear-gradient(140deg,#1e2920,#151a16); border-radius:14px; text-decoration:none; min-height:154px; padding:22px; display:flex; flex-direction:column; gap:14px; box-shadow:0 12px 30px #05080554; transition:background .16s,border-color .16s; }
+.category:hover { background:#27332a; border-color:var(--accent); }
+.category-mark { width:11px; height:11px; border-radius:50%; background:var(--accent); box-shadow:0 0 15px var(--accent); }
+.category-bottom { display:flex; justify-content:space-between; align-items:center; margin-top:auto; color:var(--muted); font-size:.85rem; }
+.category-bottom span:last-child { color:var(--accent); font-size:1.35rem; }
+.subject-header { margin-bottom:21px; }
+.subject-header h1 { margin-top:17px; }
+.subject-header p { margin:10px 0 0; }
+.filter { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:24px 0 18px; }
+.filter label { display:grid; gap:6px; flex:1 1 270px; max-width:540px; color:var(--muted); font-size:.86rem; }
+input { font:inherit; color:var(--ink); padding:12px 13px; border:1px solid #625b47; border-radius:7px; background:#101610; width:100%; }
+#result-count { margin:0; color:var(--muted); font-size:.88rem; align-self:end; padding:12px 0; }
+.question-list { display:grid; gap:12px; }
+.question { border:1px solid var(--border); background:var(--panel); border-radius:12px; padding:clamp(15px,3vw,24px); }
+.question-title { display:flex; align-items:baseline; gap:12px; margin:0 0 15px; font-size:1.06rem; font-weight:620; line-height:1.4; }
+.question-number { color:var(--gold); font-variant-numeric:tabular-nums; font-size:.83rem; flex:none; }
+.options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
+.option { border:1px solid #41483c; background:#192119; color:var(--ink); border-radius:7px; padding:10px 12px; font-size:.92rem; display:flex; gap:10px; align-items:baseline; overflow-wrap:anywhere; }
+.option-letter { color:var(--muted); font-weight:600; flex:none; }
+.option.correct { border-color:#6fa17c; background:#263c2d; color:var(--mint); font-weight:620; }
+.correct-label { font-size:.72rem; white-space:nowrap; margin-left:auto; color:var(--mint); }
+[hidden] { display:none !important; }
+@media (max-width:740px) { .categories{grid-template-columns:repeat(2,minmax(0,1fr));} .options{grid-template-columns:1fr;} }
+@media (max-width:420px) { main{width:calc(100% - 28px);padding-top:20px;} header{margin-bottom:23px;} .categories{grid-template-columns:1fr;} .category{min-height:110px;} }
+</style>
+</head>
+<body>
+<main>
+<header><a href="index.html" class="brand">Synapse</a><a href="index.html" class="back">← Zpět do hry</a></header>
+<section id="overview">
+<h1>Přehled otázek</h1>
+<p class="muted introduction">Vyber si vědomostní oblast a prohlédni si její otázky a správné odpovědi.</p>
+<nav class="categories" id="categories" aria-label="Vědomostní oblasti"></nav>
+</section>
+<section id="subject" hidden>
+<div class="subject-header"><a class="back" href="#">← Všechny oblasti</a><h1 id="subject-name" tabindex="-1"></h1><p class="muted" id="subject-summary"></p></div>
+<div class="filter"><label for="search">Vyhledat v oblasti<input type="search" id="search" placeholder="Otázka nebo odpověď…" autocomplete="off"></label><p id="result-count" aria-live="polite"></p></div>
+<div class="question-list" id="question-list"></div>
+<p class="muted" id="no-results" hidden>Žádná otázka neodpovídá hledání.</p>
+</section>
+</main>
+<script src="questions.js"></script>
+<script>
+'use strict';
+const categories = [
+  {name:'Chemie', id:'chemie', color:'#ffc997'},
+  {name:'Dějepis', id:'dejepis', color:'#ffb9cf'},
+  {name:'Fyzika', id:'fyzika', color:'#96e9ff'},
+  {name:'Sociální vědy', id:'socialni-vedy', color:'#efb9ff'},
+  {name:'Biologie', id:'biologie', color:'#a7f3d0'},
+  {name:'Zeměpis', id:'zemepis', color:'#ffe49a'}
+];
+const byId = id => document.getElementById(id);
+const search = byId('search');
+let active = null;
+const el = (tag, cls, text) => {
+  const node=document.createElement(tag);
+  if(cls) node.className=cls;
+  if(text!==undefined) node.textContent=text;
+  return node;
+};
+categories.forEach(category => {
+  const link=el('a','category');
+  link.href='#'+category.id;
+  link.style.setProperty('--accent',category.color);
+  const mark=el('span','category-mark');
+  mark.setAttribute('aria-hidden','true');
+  const footer=el('div','category-bottom');
+  const arrow=el('span',null,'→');
+  arrow.setAttribute('aria-hidden','true');
+  footer.append(el('span',null,QUESTION_BANK[category.name].length+' otázek'),arrow);
+  link.append(mark,el('h2',null,category.name),footer);
+  byId('categories').append(link);
+});
+const normalize = text => text.toLocaleLowerCase('cs').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function renderQuestions() {
+  if(!active) return;
+  const needle=normalize(search.value.trim());
+  const all=QUESTION_BANK[active.name];
+  const fragment=document.createDocumentFragment();
+  let count=0;
+  all.forEach(([prompt,options,correct],i) => {
+    if(needle && !normalize([prompt,...options].join(' ')).includes(needle)) return;
+    count++;
+    const card=el('article','question');
+    const heading=el('h3','question-title');
+    heading.append(el('span','question-number',String(i+1).padStart(3,'0')),el('span',null,prompt));
+    const list=el('ul','options');
+    options.forEach((value,index) => {
+      const isCorrect=index===correct;
+      const option=el('li','option'+(isCorrect?' correct':''));
+      option.append(el('span','option-letter','ABCD'[index]+'.'),el('span',null,value));
+      if(isCorrect) option.append(el('span','correct-label','✓ Správně'));
+      list.append(option);
+    });
+    card.append(heading,list);
+    fragment.append(card);
+  });
+  byId('question-list').replaceChildren(fragment);
+  byId('result-count').textContent=count+' / '+all.length+' otázek';
+  byId('no-results').hidden=count!==0;
+}
+function showPage(){
+  active=categories.find(category=>'#'+category.id===location.hash)||null;
+  byId('overview').hidden=!!active;
+  byId('subject').hidden=!active;
+  if(active){
+    search.value='';
+    byId('subject-name').textContent=active.name;
+    byId('subject-summary').textContent=QUESTION_BANK[active.name].length+' otázek • správné odpovědi jsou zvýrazněné zeleně';
+    renderQuestions();
+    byId('subject-name').focus({preventScroll:true});
+  }
+  window.scrollTo(0,0);
+}
+search.addEventListener('input',renderQuestions);
+window.addEventListener('hashchange',showPage);
+showPage();
+</script>
+</body>
+</html>
